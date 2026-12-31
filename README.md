@@ -1,11 +1,37 @@
-# Global New Years Countdown
+# Around the World New Year's Countdown
 
-My son loves geography so for the last few years we've been doing New Years countdowns starting first thing in the morning for us Eastern Time and going all day, talking about the countries, looking at flags, etc. I had gathered all of this into a spreadsheet, but this year decided I didn't want to manually scroll around plus have some fun stuff like the anthems.
+My son loves geography, so every New Year's Eve we follow midnight around the world, from Kiribati first thing in the morning (Eastern Time) to American Samoa the next day, shouting "Happy New Year" to each country as it gets there. This puts the whole day on the TV.
 
-Thanks to my data sources and inspirational sites:
+## Running it
 
-- https://www.timeanddate.com/ - we used this for the first couple years and I got times from it
-- https://www.iban.com/country-codes/ - for countries to country codes
-- https://www.midiworld.com/search/4/?q=national%20anthems/ - MIDIs of national anthems
-- https://www.hamienet.com/ - MIDIs of national anthems
-- https://flaglog.com/country-codes/ - flag images
+You need [Bun](https://bun.com) 1.5 (`mise install` picks it up from `.tool-versions`).
+
+```sh
+bun start
+```
+
+Open <http://localhost:2027>, click **Start the party** (browsers won't play sound without a click), press **F** for full screen and AirPlay it to the TV.
+
+- One minute before each new year an alarm rounds everyone up.
+- The last ten seconds are a big countdown with every country to shout.
+- Then: fireworks.
+
+## Rehearsing
+
+Pick a new year from the menu on the start screen, or pretend it is any time you like with a unix timestamp (seconds or milliseconds):
+
+<http://localhost:2027/?now=1798740825>
+
+## Working on it
+
+```sh
+bun dev       # reloads as you edit
+bun verify    # type check, lint, format check and tests
+```
+
+Midnights come from the IANA time zone data inside Bun, so upgrade Bun each December. Governments change their clocks more often than you'd think: Morocco, Cuba and four parts of Canada all did in 2026.
+
+## Thanks
+
+- [flaglog.com](https://flaglog.com/country-codes/) for flags; the Syrian and Kyrgyz ones are from Wikimedia Commons (public domain)
+- [timeanddate.com](https://www.timeanddate.com/), which we used for the first couple of years
