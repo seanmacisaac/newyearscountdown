@@ -96,7 +96,7 @@ describe("progress", () => {
 test("every country has two facts and a shape on the map", async () => {
   const shapes = await Bun.file(`${import.meta.dir}/../public/map.json`).json();
   const incomplete = COUNTRIES.filter(
-    ({ code }) => FACTS.get(code)?.facts.length !== 2 || !shapes[code]?.length,
+    ({ code }) => FACTS.get(code)?.facts.length !== 4 || !shapes[code]?.length,
   );
   expect(incomplete).toEqual([]);
 });

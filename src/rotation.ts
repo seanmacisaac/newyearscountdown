@@ -16,13 +16,18 @@ export interface Featured extends Celebrant {
   at: number;
 }
 
+export interface Showing extends Featured {
+  /** Goes up by one each time the country comes round again, so each visit can show different facts. */
+  visit: number;
+}
+
 export interface Slot {
   index: number;
   startsAt: number;
   endsAt: number;
-  featured: Featured;
+  featured: Showing;
   /** Set when this is a quiz question: the countries it may be about, all shown since the last quiz. */
-  quizOn?: Featured[];
+  quizOn?: Showing[];
 }
 
 /**
@@ -73,7 +78,14 @@ export function slotAt(
   const index = slotCount - slotsToGo;
   const quizzesSoFar = Math.floor(index / SLOTS_PER_QUIZ);
   const position = index - quizzesSoFar;
-  const featuredAt = (i: number) => pool.at(i % pool.length);
+  // Countries stay in the tour from one new year to the next, so each new year starts one visit on.
+  const firstVisit = moments.indexOf(next);
+  const featuredAt = (i: number): Showing | undefined => {
+    const country = pool.at(i % pool.length);
+    return (
+      country && { ...country, visit: firstVisit + Math.floor(i / pool.length) }
+    );
+  };
   const featured = featuredAt(position);
   if (!featured) return undefined;
   const endsAt = closesAt - (slotsToGo - 1) * SLOT_MS;
