@@ -125,6 +125,10 @@ function playCues(phase: Phase, previous: number, now: number): void {
     if (secondsLeft !== Math.ceil((phase.next.at - previous) / 1_000))
       sounds.tick(secondsLeft);
   }
+  if (phase.kind === "celebrate") {
+    const songAt = phase.current.at + FANFARE_MS;
+    if (previous < songAt && now >= songAt) void playPartySong();
+  }
 }
 
 async function playPartySong(): Promise<void> {
@@ -151,10 +155,7 @@ function run(season: Season, shapes?: Shapes): void {
       view.layout?.();
       view.mounted?.();
       if (isOnTime && phase.kind === "warning") sounds.alarm();
-      if (isOnTime && phase.kind === "celebrate") {
-        sounds.fanfare();
-        setTimeout(() => void playPartySong(), FANFARE_MS);
-      }
+      if (isOnTime && phase.kind === "celebrate") sounds.fanfare();
     }
     view?.update?.(now);
     playCues(phase, previous, now);
