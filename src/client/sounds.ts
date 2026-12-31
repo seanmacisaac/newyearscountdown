@@ -233,6 +233,25 @@ export class Sounds {
     );
   }
 
+  quizReveal(): void {
+    this.play([
+      {
+        frequency: G5,
+        start: 0,
+        duration: 0.14,
+        type: "triangle",
+        volume: 0.4,
+      },
+      {
+        frequency: C6,
+        start: 0.15,
+        duration: 0.5,
+        type: "triangle",
+        volume: 0.4,
+      },
+    ]);
+  }
+
   tick(secondsLeft: number): void {
     const urgent = secondsLeft <= 3;
     this.play([

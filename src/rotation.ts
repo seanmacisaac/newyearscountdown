@@ -7,6 +7,7 @@ import {
 } from "./schedule";
 
 export const SLOT_MS = 30_000;
+const SLOTS_PER_QUIZ = 5;
 const MIN_POOL = 24;
 const HOUR = 3_600_000;
 
@@ -19,6 +20,8 @@ export interface Slot {
   startsAt: number;
   endsAt: number;
   featured: Featured;
+  /** Set when this slot is a quiz: the countries shown since the last one. */
+  quizOn?: Featured[];
 }
 
 /**
@@ -66,8 +69,14 @@ export function slotAt(
   const slotCount = Math.ceil((closesAt - opensAt) / SLOT_MS);
   const slotsToGo = Math.ceil((closesAt - now) / SLOT_MS);
   const index = slotCount - slotsToGo;
-  const featured = pool.at(index % pool.length);
+  const quizzesSoFar = Math.floor(index / SLOTS_PER_QUIZ);
+  const position = index - quizzesSoFar;
+  const featuredAt = (i: number) => pool.at(i % pool.length);
+  const featured = featuredAt(position);
   if (!featured) return undefined;
   const endsAt = closesAt - (slotsToGo - 1) * SLOT_MS;
-  return { index, startsAt: endsAt - SLOT_MS, endsAt, featured };
+  const slot = { index, startsAt: endsAt - SLOT_MS, endsAt, featured };
+  if (index - quizzesSoFar * SLOTS_PER_QUIZ !== SLOTS_PER_QUIZ - 1) return slot;
+  const recent = [4, 3, 2, 1].map((back) => featuredAt(position - back));
+  return { ...slot, quizOn: recent.filter((country) => country !== undefined) };
 }
