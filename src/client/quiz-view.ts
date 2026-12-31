@@ -52,13 +52,27 @@ export function quizView(
   const rows = options.map((code, i) =>
     h("li", {}, h("b", {}, LETTERS[i]), optionLabel(question, code)),
   );
+  const heading = h("h2", {}, `Quiz time! ${question.prompt}`);
   let revealed = false;
+  let chosen: number | undefined;
+  rows.forEach((row, i) =>
+    row.addEventListener("click", () => {
+      if (revealed) return;
+      chosen = i;
+      rows.forEach((other) => other.classList.toggle("chosen", other === row));
+    }),
+  );
+  const showVerdict = (isRight: boolean) => {
+    // Holding the height keeps the clue from jumping when a long question makes way.
+    heading.style.minHeight = `${heading.offsetHeight}px`;
+    heading.textContent = isRight ? "You got it! 🎉" : "Good try!";
+  };
 
   return {
     element: h(
       "article",
       { className: "quiz" },
-      h("h2", {}, `Quiz time! ${question.prompt}`),
+      heading,
       h("div", { className: "clue" }, clueElement(question, answer, canvas)),
       h("ul", { className: "options" }, ...rows),
     ),
@@ -70,6 +84,7 @@ export function quizView(
         row.classList.add(isRight ? "right" : "wrong");
         if (isRight) row.append(flag(answer, optionLabel(question, answer)));
       });
+      if (chosen !== undefined) showVerdict(options[chosen] === answer);
       sounds.quizReveal();
     },
     layout: () => {

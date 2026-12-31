@@ -472,6 +472,32 @@ select {
     background 400ms;
 }
 
+.options li {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.options .chosen {
+  outline: 0.12em solid white;
+}
+
+.options .chosen.right::after,
+.options .chosen.wrong::after {
+  margin-left: auto;
+  content: "✅";
+}
+
+.options .chosen.wrong {
+  background: #a3264f;
+  opacity: 1;
+}
+
+.options .chosen.wrong::after {
+  content: "❌";
+}
+
 .options b {
   color: var(--gold);
 }
