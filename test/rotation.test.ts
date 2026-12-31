@@ -59,7 +59,7 @@ describe("slotAt", () => {
     const last = slotAt(season, nepal, warning - 1);
     const beforeLast = slotAt(season, nepal, warning - SLOT_MS - 1);
     expect(last?.endsAt).toBe(warning);
-    expect(last?.startsAt).toBe(warning - SLOT_MS);
+    expect(beforeLast?.endsAt).toBe(warning - SLOT_MS);
     expect(last?.index).toBe((beforeLast?.index ?? 0) + 1);
     expect(last?.featured.code).not.toBe(beforeLast?.featured.code);
   });

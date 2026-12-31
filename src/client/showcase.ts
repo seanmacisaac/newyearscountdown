@@ -226,7 +226,7 @@ export function showcaseView(
       const current = slotAt(season, next, at);
       if (!current) return;
       slotBar.style.width = `${Math.min(100, ((at - current.startsAt) / (current.endsAt - current.startsAt)) * 100)}%`;
-      if (current.index === slot?.index) {
+      if (current.startsAt === slot?.startsAt) {
         feature?.update?.(at);
         return;
       }

@@ -21,8 +21,22 @@ describe("quiz slots", () => {
     expect(
       slots.flatMap((slot, i) => (slot.quizOn ? [i] : [])).slice(0, 3),
     ).toEqual([4, 9, 14]);
+  });
+
+  test("a quiz asks two 15-second questions about different countries", () => {
     const shown = slots.slice(5, 9).map(({ featured }) => featured.code);
-    expect(slots[9]?.quizOn?.map(({ code }) => code)).toEqual(shown);
+    const quizStart = firstSlotStart + 9 * SLOT_MS;
+    const rounds = [0, 14_999, 15_000, 29_999].map((elapsed) => {
+      const slot = slotAt(season, next, quizStart + elapsed);
+      return {
+        startsAt: (slot?.startsAt ?? 0) - quizStart,
+        endsAt: (slot?.endsAt ?? 0) - quizStart,
+        about: slot?.quizOn?.map(({ code }) => code),
+      };
+    });
+    const first = { startsAt: 0, endsAt: 15_000, about: shown.slice(0, 2) };
+    const second = { startsAt: 15_000, endsAt: 30_000, about: shown.slice(2) };
+    expect(rounds).toEqual([first, first, second, second]);
   });
 
   test("no country loses its turn to a quiz", () => {

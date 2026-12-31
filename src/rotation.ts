@@ -8,6 +8,7 @@ import {
 
 export const SLOT_MS = 30_000;
 const SLOTS_PER_QUIZ = 5;
+const QUIZ_ROUND_MS = SLOT_MS / 2;
 const MIN_POOL = 24;
 const HOUR = 3_600_000;
 
@@ -20,7 +21,7 @@ export interface Slot {
   startsAt: number;
   endsAt: number;
   featured: Featured;
-  /** Set when this slot is a quiz: the countries shown since the last one. */
+  /** Set when this is a quiz question: the countries it may be about, all shown since the last quiz. */
   quizOn?: Featured[];
 }
 
@@ -55,6 +56,7 @@ export function featuredPool(
 /**
  * Which country is on screen at `now`. Slots are laid out backwards from the one-minute warning,
  * so the last one always gets its full time, and a reloaded page picks up where it left off.
+ * A quiz slot comes back as two halves, one per question, each about different countries.
  */
 export function slotAt(
   season: Season,
@@ -77,6 +79,15 @@ export function slotAt(
   const endsAt = closesAt - (slotsToGo - 1) * SLOT_MS;
   const slot = { index, startsAt: endsAt - SLOT_MS, endsAt, featured };
   if (index - quizzesSoFar * SLOTS_PER_QUIZ !== SLOTS_PER_QUIZ - 1) return slot;
-  const recent = [4, 3, 2, 1].map((back) => featuredAt(position - back));
-  return { ...slot, quizOn: recent.filter((country) => country !== undefined) };
+  const secondRoundAt = slot.startsAt + QUIZ_ROUND_MS;
+  const isSecondRound = now >= secondRoundAt;
+  const recent = (isSecondRound ? [2, 1] : [4, 3]).map((back) =>
+    featuredAt(position - back),
+  );
+  return {
+    ...slot,
+    startsAt: isSecondRound ? secondRoundAt : slot.startsAt,
+    endsAt: isSecondRound ? endsAt : secondRoundAt,
+    quizOn: recent.filter((country) => country !== undefined),
+  };
 }
