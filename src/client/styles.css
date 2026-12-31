@@ -525,6 +525,54 @@ select {
   }
 }
 
+@media (orientation: portrait), (max-height: 450px) {
+  /* Too many names to read at this size, so only the flags; overrides the size fitList sets. */
+  .showcase aside .celebrants:has(li:nth-child(17)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.4rem;
+    font-size: 1.3rem !important;
+  }
+
+  .showcase aside .celebrants:has(li:nth-child(17)) li {
+    display: block;
+  }
+
+  .showcase aside .celebrants:has(li:nth-child(17)) .name {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 450px) {
+  .laters {
+    display: none;
+  }
+
+  .feature {
+    gap: 1rem;
+    padding: 1rem 1.6rem;
+  }
+
+  .feature header .flag {
+    height: 7.5rem;
+  }
+
+  .feature h2,
+  .feature h2.long {
+    font-size: 3rem;
+  }
+
+  .greeting {
+    font-size: 1.6rem;
+  }
+
+  .facts,
+  .crossings ~ .explore .facts {
+    font-size: 1.4rem;
+  }
+}
+
 @media (orientation: portrait) {
   :root {
     font-size: clamp(8px, min(2.6vw, 1.25vh), 40px);
@@ -546,23 +594,6 @@ select {
   .showcase aside .celebrants {
     grid-area: 1 / 2 / -1 / 2;
     align-content: center;
-  }
-
-  /* Too many names to read at this size, so only the flags; overrides the size fitList sets. */
-  .showcase aside .celebrants:has(li:nth-child(17)) {
-    display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    gap: 0.4rem;
-    font-size: 1.3rem !important;
-  }
-
-  .showcase aside .celebrants:has(li:nth-child(17)) li {
-    display: block;
-  }
-
-  .showcase aside .celebrants:has(li:nth-child(17)) .name {
-    display: none;
   }
 
   .laters,
