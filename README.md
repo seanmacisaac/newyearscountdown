@@ -42,7 +42,7 @@ Midnights come from the IANA time zone data inside Bun, so upgrade Bun each Dece
 
 ## Thanks
 
-- Anthem recordings are from [Wikimedia Commons](https://commons.wikimedia.org), mostly the United States Navy Band's public domain ones. Each clip is trimmed and volume-matched; performers, licences and links are in [`src/data/anthem-credits.json`](src/data/anthem-credits.json), and clips of CC BY-SA recordings stay under the same licence. Nine countries without a recording use MIDI files from [midiworld.com](https://www.midiworld.com) and [hamienet.com](https://www.hamienet.com).
+- Anthem recordings are from [Wikimedia Commons](https://commons.wikimedia.org), mostly the United States Navy Band's public domain ones. Each clip is trimmed and volume-matched; performers, licences and links are in [`src/data/anthem-credits.json`](src/data/anthem-credits.json), and clips of CC BY-SA recordings stay under the same licence. Countries without a recording there use MIDI files from [midiworld.com](https://www.midiworld.com) and [hamienet.com](https://www.hamienet.com).
 - [flaglog.com](https://flaglog.com/country-codes/) for flags; the Syrian and Kyrgyz ones are from Wikimedia Commons (public domain)
 - [timeanddate.com](https://www.timeanddate.com/), which we used for the first couple of years
 - [Natural Earth](https://www.naturalearthdata.com/) for the map (public domain)

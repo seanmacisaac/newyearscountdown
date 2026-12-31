@@ -4,7 +4,8 @@
  *
  *   bun tools/fetch-anthems.ts <cache directory> [code ...]
  *
- * Needs ffmpeg. "midi" entries are rendered from tools/midi by render-midi.swift, which needs a Mac.
+ * Needs ffmpeg. Without a recording, a clip is rendered from tools/midi by render-midi.swift,
+ * which needs a Mac.
  */
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -28,9 +29,11 @@ interface MediaInfo {
 
 const API = "https://commons.wikimedia.org/w/api.php";
 const HEADERS = { "User-Agent": "anthem-clip-fetcher/1.0" };
-/** Wikimedia blocks anonymous clients for ten minutes at a time if they download much faster. */
-const PAUSE_MS = 5_000;
-const MAX_ATTEMPTS = 5;
+/** Wikimedia gives anonymous clients a small download allowance, and longer bans if they push it. */
+const DOWNLOAD_PAUSE_MS = 20_000;
+const API_PAUSE_MS = 1_000;
+const MAX_ATTEMPTS = 6;
+const MIDI = "midi";
 const CLIP_SECONDS = 28;
 const FADE_SECONDS = 2;
 
@@ -42,14 +45,20 @@ if (!cache)
 const root = join(import.meta.dir, "..");
 const creditsPath = join(root, "src/data/anthem-credits.json");
 await mkdir(cache, { recursive: true });
-const only = new Set(process.argv.slice(3));
-const wanted = Object.entries(sources).filter(
-  ([code]) => only.size === 0 || only.has(code),
-);
+const midiPath = (code: string) => join(root, "tools/midi", `${code}.mid`);
+const titles = new Map(Object.entries(sources));
+const requested = process.argv.slice(3);
+const wanted = [
+  ...new Set(requested.length > 0 ? requested : titles.keys()),
+].map((code) => {
+  const title = titles.get(code);
+  if (!title) throw new Error(`anthem-sources.json has no entry for ${code}`);
+  return { code, title };
+});
 
 async function politeFetch(url: string): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
-    await Bun.sleep(PAUSE_MS);
+    await Bun.sleep(url.startsWith(API) ? API_PAUSE_MS : DOWNLOAD_PAUSE_MS);
     const response = await fetch(url, {
       headers: HEADERS,
       signal: AbortSignal.timeout(60_000),
@@ -60,10 +69,10 @@ async function politeFetch(url: string): Promise<Response> {
     }
     if (attempt === MAX_ATTEMPTS)
       throw new Error(`Gave up on ${url}: HTTP ${response.status}`);
-    const retryAfter =
-      Number(response.headers.get("retry-after")) || 10 * attempt;
-    console.log(`Wikimedia asked for a ${retryAfter} second break`);
-    await Bun.sleep(retryAfter * 1_000);
+    const asked = Number(response.headers.get("retry-after")) || 10;
+    const wait = asked * 2 ** (attempt - 1);
+    console.log(`HTTP ${response.status}: waiting ${wait} seconds`);
+    await Bun.sleep(wait * 1_000);
   }
 }
 
@@ -131,22 +140,35 @@ const credits: Record<string, Credit> = (await Bun.file(creditsPath).exists())
   ? await Bun.file(creditsPath).json()
   : {};
 const failures: string[] = [];
-async function prepare(code: string, title: string): Promise<void> {
-  if (title === "midi") {
-    const rendered = join(cache ?? "", `${code}.wav`);
-    await $`swift ${join(root, "tools/render-midi.swift")} ${join(root, "tools/midi", `${code}.mid`)} ${rendered}`;
-    await clip(rendered, code);
-    return;
-  }
-  const { path, credit } = await download(code, title);
-  await clip(path, code);
-  credits[code] = credit;
+async function clipMidi(code: string): Promise<void> {
+  const rendered = join(cache ?? "", `${code}.wav`);
+  await $`swift ${join(root, "tools/render-midi.swift")} ${midiPath(code)} ${rendered}`;
+  await clip(rendered, code);
+  delete credits[code];
 }
 
-for (const [code, title] of wanted) {
+async function prepare(code: string, title: string): Promise<string> {
+  if (title !== MIDI) {
+    try {
+      const { path, credit } = await download(code, title);
+      await clip(path, code);
+      credits[code] = credit;
+      return title;
+    } catch (error) {
+      if (credits[code] || !(await Bun.file(midiPath(code)).exists()))
+        throw error;
+      console.warn(
+        `${code}: using MIDI because ${error instanceof Error ? error.message : error}`,
+      );
+    }
+  }
+  await clipMidi(code);
+  return MIDI;
+}
+
+for (const { code, title } of wanted) {
   try {
-    await prepare(code, title);
-    console.log(`${code}  ${title}`);
+    console.log(`${code}  ${await prepare(code, title)}`);
   } catch (error) {
     failures.push(`${code}: ${error instanceof Error ? error.message : error}`);
   }
