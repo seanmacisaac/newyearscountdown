@@ -35,11 +35,15 @@ describe("featuredPool", () => {
     expect(codes.slice(europe.celebrants.length)).toEqual(["CD"]);
   });
 
-  test("keeps the United States on tour until Hawaii has crossed", () => {
-    const has = (iso: string) =>
-      featuredPool(season, momentAt(iso)).some(({ code }) => code === "US");
-    expect(has("2027-01-01T09:00:00Z")).toBe(true);
-    expect(has("2027-01-01T11:00:00Z")).toBe(false);
+  test("keeps countries on tour until their last time zone has crossed", () => {
+    const has = (code: string, iso: string) =>
+      featuredPool(season, momentAt(iso)).some(
+        (country) => country.code === code,
+      );
+    expect(has("MX", "2027-01-01T09:00:00Z")).toBe(true);
+    expect(has("MX", "2027-01-01T10:00:00Z")).toBe(false);
+    expect(has("US", "2027-01-01T10:00:00Z")).toBe(true);
+    expect(has("US", "2027-01-01T11:00:00Z")).toBe(false);
   });
 });
 

@@ -38,14 +38,14 @@ export function featuredPool(
         pool.set(celebrant.code, { ...celebrant, at });
     }
   }
-  const isStillCrossing = (code: string) =>
-    crossings[code]?.some(({ at }) => at >= next.at) ?? false;
-  const stillCrossing = moments
-    .filter(({ at }) => at < next.at)
+  const celebrated = moments.filter(({ at }) => at < next.at);
+  // Measured from the last celebration, not from now, so the pool holds still between celebrations.
+  const since = celebrated.at(-1)?.at ?? next.at;
+  const stillCrossing = celebrated
     .flatMap(({ at, celebrants }) =>
       celebrants.map((celebrant) => ({ ...celebrant, at })),
     )
-    .filter(({ code }) => isStillCrossing(code));
+    .filter(({ code }) => crossings[code]?.some(({ at }) => at > since));
   return [...pool.values(), ...stillCrossing];
 }
 

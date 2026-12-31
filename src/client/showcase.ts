@@ -43,19 +43,28 @@ const crossingStrip = (crossings: Crossing[], now: number): HTMLElement =>
     ),
   );
 
+function headingFor(
+  { place, at }: Featured,
+  crossings: Crossing[] | undefined,
+  now: number,
+): string {
+  if (at > now)
+    return `New year at ${formatTime(at)}${place ? ` · ${place}` : ""}`;
+  const next = crossings?.find((crossing) => crossing.at > now);
+  if (!next) return "All the way across!";
+  return `Still crossing! Next at ${formatTime(next.at)} · ${next.places.join(", ")}`;
+}
+
 function featureView(
-  { code, name, place, at }: Featured,
+  featured: Featured,
   crossings: Crossing[] | undefined,
   now: number,
   shapes: Shapes | undefined,
   fill: (code: string) => string,
 ): View {
+  const { code, name } = featured;
   const facts = FACTS.get(code);
-  const nextCrossing =
-    at <= now ? crossings?.find((crossing) => crossing.at > now) : undefined;
-  const heading = nextCrossing
-    ? `Still crossing! Next at ${formatTime(nextCrossing.at)} · ${nextCrossing.places.join(", ")}`
-    : `New year at ${formatTime(at)}${place ? ` · ${place}` : ""}`;
+  const heading = headingFor(featured, crossings, now);
   const canvas = h("canvas", { className: "locator" });
   let stopFlight = () => {};
   let mountedAt = 0;
@@ -126,7 +135,7 @@ export function showcaseView(
   shapes: Shapes | undefined,
 ): View {
   const { year, moments, crossings } = season;
-  const progress = progressByCountry(season, now);
+  let progress = progressByCountry(season, now);
   const { celebrated, total } = tally(season, now);
   const fill = (code: string) => COLOURS[progress.get(code) ?? "other"];
 
@@ -192,6 +201,8 @@ export function showcaseView(
       slotBar.style.width = `${Math.min(100, ((at - current.startsAt) / (current.endsAt - current.startsAt)) * 100)}%`;
       if (current.index === slot?.index) return;
       slot = current;
+      progress = progressByCountry(season, at);
+      if (shapes && world.isConnected) drawWorld(world, shapes, fill);
       feature?.dispose?.();
       feature = featureView(
         current.featured,
