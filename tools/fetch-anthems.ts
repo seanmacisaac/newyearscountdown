@@ -19,6 +19,7 @@ interface Credit {
   url: string;
 }
 interface MediaInfo {
+  user: string;
   url: string;
   descriptionurl: string;
   derivatives?: { src: string; type: string }[];
@@ -28,7 +29,11 @@ interface MediaInfo {
 }
 
 const API = "https://commons.wikimedia.org/w/api.php";
-const HEADERS = { "User-Agent": "anthem-clip-fetcher/1.0" };
+/** Wikimedia's user agent policy asks for a contact link, and refuses clients without one sooner. */
+const HEADERS = {
+  "User-Agent":
+    "newyearscountdown/1.0 (https://github.com/seanmacisaac/newyearscountdown)",
+};
 /** Wikimedia gives anonymous clients a small download allowance, and longer bans if they push it. */
 const DOWNLOAD_PAUSE_MS = 20_000;
 const API_PAUSE_MS = 1_000;
@@ -92,7 +97,7 @@ async function download(
     formatversion: "2",
     redirects: "1",
     prop: "videoinfo",
-    viprop: "url|extmetadata|derivatives",
+    viprop: "url|user|extmetadata|derivatives",
     viextmetadatafilter: "LicenseShortName|Artist",
     titles: `File:${title}`,
   });
@@ -117,7 +122,7 @@ async function download(
     path: file.name ?? "",
     credit: {
       title,
-      artist: plainText(info.extmetadata.Artist?.value ?? ""),
+      artist: plainText(info.extmetadata.Artist?.value ?? "") || info.user,
       license: info.extmetadata.LicenseShortName?.value ?? "Unknown",
       url: info.descriptionurl,
     },
