@@ -1,0 +1,1162 @@
+{
+    "countries": [
+        {
+            "code": "KI",
+            "name": "Kiribati",
+            "newYearsEastern": "05:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "WS",
+            "name": "Samoa",
+            "newYearsEastern": "05:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "FJ",
+            "name": "Fiji",
+            "newYearsEastern": "06:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "NZ",
+            "name": "New Zealand",
+            "newYearsEastern": "06:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "TO",
+            "name": "Tonga",
+            "newYearsEastern": "06:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "NR",
+            "name": "Nauru",
+            "newYearsEastern": "07:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "RU",
+            "name": "Russian Federation",
+            "newYearsEastern": "07:00",
+            "continent": "Asia/Europe"
+        },
+        {
+            "code": "TV",
+            "name": "Tuvalu",
+            "newYearsEastern": "07:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "MH",
+            "name": "Marshall Islands",
+            "newYearsEastern": "07:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "AU",
+            "name": "Australia",
+            "newYearsEastern": "08:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "FM",
+            "name": "Federated States of Micronesia",
+            "newYearsEastern": "08:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "PG",
+            "name": "Papua New Guinea",
+            "newYearsEastern": "08:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "SB",
+            "name": "Solomon Islands",
+            "newYearsEastern": "08:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "VU",
+            "name": "Vanuatu",
+            "newYearsEastern": "08:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "KP",
+            "name": "Democratic People's Republic of Korea",
+            "newYearsEastern": "10:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "ID",
+            "name": "Indonesia",
+            "newYearsEastern": "10:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "JP",
+            "name": "Japan",
+            "newYearsEastern": "10:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "PW",
+            "name": "Palau",
+            "newYearsEastern": "10:00",
+            "continent": "Oceania"
+        },
+        {
+            "code": "KR",
+            "name": "Republic of Korea",
+            "newYearsEastern": "10:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "TL",
+            "name": "Timor-Leste",
+            "newYearsEastern": "10:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "BN",
+            "name": "Brunei Darussalam",
+            "newYearsEastern": "11:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "CN",
+            "name": "China",
+            "newYearsEastern": "11:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "MY",
+            "name": "Malaysia",
+            "newYearsEastern": "11:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "MN",
+            "name": "Mongolia",
+            "newYearsEastern": "11:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "PH",
+            "name": "Philippines",
+            "newYearsEastern": "11:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "SG",
+            "name": "Singapore",
+            "newYearsEastern": "11:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "KH",
+            "name": "Cambodia",
+            "newYearsEastern": "12:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "LA",
+            "name": "Lao People's Democratic Republic",
+            "newYearsEastern": "12:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "TH",
+            "name": "Thailand",
+            "newYearsEastern": "12:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "VN",
+            "name": "Viet Nam",
+            "newYearsEastern": "12:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "MM",
+            "name": "Myanmar",
+            "newYearsEastern": "12:30",
+            "continent": "Asia"
+        },
+        {
+            "code": "BD",
+            "name": "Bangladesh",
+            "newYearsEastern": "13:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "BT",
+            "name": "Bhutan",
+            "newYearsEastern": "13:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "KZ",
+            "name": "Kazakhstan",
+            "newYearsEastern": "13:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "KG",
+            "name": "Kyrgyzstan",
+            "newYearsEastern": "13:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "NP",
+            "name": "Nepal",
+            "newYearsEastern": "13:15",
+            "continent": "Asia"
+        },
+        {
+            "code": "IN",
+            "name": "India",
+            "newYearsEastern": "13:30",
+            "continent": "Asia"
+        },
+        {
+            "code": "LK",
+            "name": "Sri Lanka",
+            "newYearsEastern": "13:30",
+            "continent": "Asia"
+        },
+        {
+            "code": "MV",
+            "name": "Maldives",
+            "newYearsEastern": "14:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "PK",
+            "name": "Pakistan",
+            "newYearsEastern": "14:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "TJ",
+            "name": "Tajikistan",
+            "newYearsEastern": "14:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "TM",
+            "name": "Turkmenistan",
+            "newYearsEastern": "14:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "UZ",
+            "name": "Uzbekistan",
+            "newYearsEastern": "14:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "AF",
+            "name": "Afghanistan",
+            "newYearsEastern": "14:30",
+            "continent": "Asia"
+        },
+        {
+            "code": "AM",
+            "name": "Armenia",
+            "newYearsEastern": "15:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "AZ",
+            "name": "Azerbaijan",
+            "newYearsEastern": "15:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "GE",
+            "name": "Georgia",
+            "newYearsEastern": "15:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "MU",
+            "name": "Mauritius",
+            "newYearsEastern": "15:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "OM",
+            "name": "Oman",
+            "newYearsEastern": "15:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "SC",
+            "name": "Seychelles",
+            "newYearsEastern": "15:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "AE",
+            "name": "United Arab Emirates",
+            "newYearsEastern": "15:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "IR",
+            "name": "Islamic Republic of Iran",
+            "newYearsEastern": "15:30",
+            "continent": "Asia"
+        },
+        {
+            "code": "BH",
+            "name": "Bahrain",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "BY",
+            "name": "Belarus",
+            "newYearsEastern": "16:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "KM",
+            "name": "Comoros",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "DJ",
+            "name": "Djibouti",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "ER",
+            "name": "Eritrea",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "ET",
+            "name": "Ethiopia",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "IQ",
+            "name": "Iraq",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "KE",
+            "name": "Kenya",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "KW",
+            "name": "Kuwait",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "MG",
+            "name": "Madagascar",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "QA",
+            "name": "Qatar",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "SA",
+            "name": "Saudi Arabia",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "SO",
+            "name": "Somalia",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "ZA",
+            "name": "South Africa",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "SS",
+            "name": "South Sudan",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "TR",
+            "name": "Turkey",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "UG",
+            "name": "Uganda",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "UA",
+            "name": "Ukraine",
+            "newYearsEastern": "16:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "TZ",
+            "name": "United Republic of Tanzania",
+            "newYearsEastern": "16:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "YE",
+            "name": "Yemen",
+            "newYearsEastern": "16:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "BW",
+            "name": "Botswana",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "BG",
+            "name": "Bulgaria",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "BI",
+            "name": "Burundi",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "CY",
+            "name": "Cyprus",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "CD",
+            "name": "Democratic Republic of the Congo",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "EG",
+            "name": "Egypt",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "EE",
+            "name": "Estonia",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "SZ",
+            "name": "Eswatini",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "FI",
+            "name": "Finland",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "GR",
+            "name": "Greece",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "IL",
+            "name": "Israel",
+            "newYearsEastern": "17:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "JO",
+            "name": "Jordan",
+            "newYearsEastern": "17:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "LV",
+            "name": "Latvia",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "LB",
+            "name": "Lebanon",
+            "newYearsEastern": "17:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "LS",
+            "name": "Lesotho",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "LY",
+            "name": "Libya",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "LT",
+            "name": "Lithuania",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "MW",
+            "name": "Malawi",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "MZ",
+            "name": "Mozambique",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "NA",
+            "name": "Namibia",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "MD",
+            "name": "Republic of Moldova",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "RO",
+            "name": "Romania",
+            "newYearsEastern": "17:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "RW",
+            "name": "Rwanda",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "SD",
+            "name": "Sudan",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "SY",
+            "name": "Syrian Arab Republic",
+            "newYearsEastern": "17:00",
+            "continent": "Asia"
+        },
+        {
+            "code": "ZM",
+            "name": "Zambia",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "ZW",
+            "name": "Zimbabwe",
+            "newYearsEastern": "17:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "AL",
+            "name": "Albania",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "DZ",
+            "name": "Algeria",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "AD",
+            "name": "Andorra",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "AO",
+            "name": "Angola",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "AT",
+            "name": "Austria",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "BE",
+            "name": "Belgium",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "BJ",
+            "name": "Benin",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "BA",
+            "name": "Bosnia and Herzegovina",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "CM",
+            "name": "Cameroon",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "CF",
+            "name": "Central African Republic",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "TD",
+            "name": "Chad",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "CG",
+            "name": "Congo",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "HR",
+            "name": "Croatia",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "CZ",
+            "name": "Czechia",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "DK",
+            "name": "Denmark",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "GQ",
+            "name": "Equatorial Guinea",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "FR",
+            "name": "France",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "GA",
+            "name": "Gabon",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "DE",
+            "name": "Germany",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "HU",
+            "name": "Hungary",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "IT",
+            "name": "Italy",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "LI",
+            "name": "Liechtenstein",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "LU",
+            "name": "Luxembourg",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "MT",
+            "name": "Malta",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "MC",
+            "name": "Monaco",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "ME",
+            "name": "Montenegro",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "MA",
+            "name": "Morocco",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "NL",
+            "name": "Netherlands",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "NE",
+            "name": "Niger",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "NG",
+            "name": "Nigeria",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "MK",
+            "name": "North Macedonia",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "NO",
+            "name": "Norway",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "PL",
+            "name": "Poland",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "SM",
+            "name": "San Marino",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "RS",
+            "name": "Serbia",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "SK",
+            "name": "Slovakia",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "SI",
+            "name": "Slovenia",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "ES",
+            "name": "Spain",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "SE",
+            "name": "Sweden",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "CH",
+            "name": "Switzerland",
+            "newYearsEastern": "18:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "TN",
+            "name": "Tunisia",
+            "newYearsEastern": "18:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "BF",
+            "name": "Burkina Faso",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "CI",
+            "name": "Côte d'Ivoire",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "GH",
+            "name": "Ghana",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "GN",
+            "name": "Guinea",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "GW",
+            "name": "Guinea-Bissau",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "IS",
+            "name": "Iceland",
+            "newYearsEastern": "19:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "IE",
+            "name": "Ireland",
+            "newYearsEastern": "19:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "LR",
+            "name": "Liberia",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "ML",
+            "name": "Mali",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "MR",
+            "name": "Mauritania",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "PT",
+            "name": "Portugal",
+            "newYearsEastern": "19:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "GM",
+            "name": "Republic of The Gambia",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "ST",
+            "name": "São Tomé and Príncipe",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "SN",
+            "name": "Senegal",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "SL",
+            "name": "Sierra Leone",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "TG",
+            "name": "Togo",
+            "newYearsEastern": "19:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "GB",
+            "name": "United Kingdom of Great Britain and Northern Ireland",
+            "newYearsEastern": "19:00",
+            "continent": "Europe"
+        },
+        {
+            "code": "CV",
+            "name": "Cabo Verde",
+            "newYearsEastern": "20:00",
+            "continent": "Africa"
+        },
+        {
+            "code": "BR",
+            "name": "Brazil",
+            "newYearsEastern": "21:00",
+            "continent": "South America"
+        },
+        {
+            "code": "AR",
+            "name": "Argentina",
+            "newYearsEastern": "22:00",
+            "continent": "South America"
+        },
+        {
+            "code": "PY",
+            "name": "Paraguay",
+            "newYearsEastern": "22:00",
+            "continent": "South America"
+        },
+        {
+            "code": "SR",
+            "name": "Suriname",
+            "newYearsEastern": "22:00",
+            "continent": "South America"
+        },
+        {
+            "code": "UY",
+            "name": "Uruguay",
+            "newYearsEastern": "22:00",
+            "continent": "South America"
+        },
+        {
+            "code": "CA",
+            "name": "Canada",
+            "newYearsEastern": "22:30",
+            "continent": "North America"
+        },
+        {
+            "code": "AG",
+            "name": "Antigua and Barbuda",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "BB",
+            "name": "Barbados",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "VE",
+            "name": "Bolivarian Republic of Venezuela",
+            "newYearsEastern": "23:00",
+            "continent": "South America"
+        },
+        {
+            "code": "DM",
+            "name": "Dominica",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "DO",
+            "name": "Dominican Republic",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "GD",
+            "name": "Grenada",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "GY",
+            "name": "Guyana",
+            "newYearsEastern": "23:00",
+            "continent": "South America"
+        },
+        {
+            "code": "BO",
+            "name": "Plurinational State of Bolivia",
+            "newYearsEastern": "23:00",
+            "continent": "South America"
+        },
+        {
+            "code": "KN",
+            "name": "Saint Kitts and Nevis",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "LC",
+            "name": "Saint Lucia",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "VC",
+            "name": "Saint Vincent and the Grenadines",
+            "newYearsEastern": "23:00",
+            "continent": "North America"
+        },
+        {
+            "code": "TT",
+            "name": "Trinidad and Tobago",
+            "newYearsEastern": "23:00",
+            "continent": "North America/South America"
+        },
+        {
+            "code": "CL",
+            "name": "Chile",
+            "newYearsEastern": "00:00",
+            "continent": "South America"
+        },
+        {
+            "code": "BS",
+            "name": "Bahamas",
+            "newYearsEastern": "00:00",
+            "continent": "North America"
+        },
+        {
+            "code": "CO",
+            "name": "Colombia",
+            "newYearsEastern": "00:00",
+            "continent": "South America"
+        },
+        {
+            "code": "CU",
+            "name": "Cuba",
+            "newYearsEastern": "00:00",
+            "continent": "North America"
+        },
+        {
+            "code": "EC",
+            "name": "Ecuador",
+            "newYearsEastern": "00:00",
+            "continent": "South America"
+        },
+        {
+            "code": "HT",
+            "name": "Haiti",
+            "newYearsEastern": "00:00",
+            "continent": "North America"
+        },
+        {
+            "code": "JM",
+            "name": "Jamaica",
+            "newYearsEastern": "00:00",
+            "continent": "North America"
+        },
+        {
+            "code": "PA",
+            "name": "Panama",
+            "newYearsEastern": "00:00",
+            "continent": "North America"
+        },
+        {
+            "code": "PE",
+            "name": "Peru",
+            "newYearsEastern": "00:00",
+            "continent": "South America"
+        },
+        {
+            "code": "US",
+            "name": "United States of America",
+            "newYearsEastern": "00:00",
+            "continent": "North America"
+        },
+        {
+            "code": "BZ",
+            "name": "Belize",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        },
+        {
+            "code": "CR",
+            "name": "Costa Rica",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        },
+        {
+            "code": "SV",
+            "name": "El Salvador",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        },
+        {
+            "code": "GT",
+            "name": "Guatemala",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        },
+        {
+            "code": "HN",
+            "name": "Honduras",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        },
+        {
+            "code": "MX",
+            "name": "Mexico",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        },
+        {
+            "code": "NI",
+            "name": "Nicaragua",
+            "newYearsEastern": "01:00",
+            "continent": "North America"
+        }
+    ]
+}
