@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { FACTS } from "../src/data/facts";
 import { COUNTRIES, COUNTRY_BY_CODE } from "../src/data/countries";
 import { makeQuiz, questionsFor } from "../src/quiz";
 import { slotAt, SLOT_MS, type Slot } from "../src/rotation";
@@ -76,4 +77,19 @@ test("every country has a question, and clues never name it", () => {
       if ("clue" in question) expect(question.clue).not.toContain(name);
     }
   }
+});
+
+test("never asks about a fact that a neighbour could also claim", () => {
+  const clues = questionsFor("UG", true).map((question) =>
+    question.kind === "fact" ? question.clue : question.kind,
+  );
+  expect(clues).toEqual(["flag", "shape", "capital"]);
+  expect(FACTS.get("UG")?.facts).toContain(
+    "You can stand with one foot in each half of the world on the equator.",
+  );
+});
+
+test("keeps the quiz marker out of the facts on screen", () => {
+  const shown = [...FACTS.values()].flatMap(({ facts }) => facts);
+  expect(shown.filter((fact) => fact.includes("~"))).toEqual([]);
 });

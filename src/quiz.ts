@@ -56,7 +56,7 @@ export function questionsFor(code: string, hasClearShape: boolean): Question[] {
       clue: capital,
     });
   }
-  for (const clue of facts.facts) {
+  for (const clue of facts.quizFacts) {
     if (!givesItAway(clue))
       questions.push({ kind: "fact", prompt: "Which country is this?", clue });
   }
