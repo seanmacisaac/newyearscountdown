@@ -65,6 +65,25 @@ describe("buildSeason", () => {
     expect(times).toEqual(times.toSorted((a, b) => a - b));
   });
 
+  test("lists countries' first midnight first, except New Zealand", () => {
+    const outOfOrder = Object.entries(season.crossings).filter(
+      ([code, crossings]) => momentFor(code)?.at !== crossings[0]?.at,
+    );
+    expect(outOfOrder.map(([code]) => code)).toEqual(["NZ"]);
+  });
+
+  test("keeps every crossing of a country with several time zones", () => {
+    expect(season.crossings.RU).toHaveLength(11);
+    expect(season.crossings.FR).toBeUndefined();
+    expect(season.crossings.CA?.map(({ places }) => places)).toEqual([
+      ["Newfoundland"],
+      ["Atlantic Canada"],
+      ["Ontario & Quebec", "Manitoba"],
+      ["Saskatchewan", "Alberta"],
+      ["British Columbia", "Yukon"],
+    ]);
+  });
+
   test("celebrates every country exactly once", () => {
     const codes = season.moments.flatMap(({ celebrants }) =>
       celebrants.map(({ code }) => code),

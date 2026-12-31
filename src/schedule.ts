@@ -3,7 +3,7 @@ import { COUNTRIES, type Country } from "./data/countries";
 export interface Celebrant {
   code: string;
   name: string;
-  /** Which corner of the country gets there first, if that needs saying. */
+  /** Which part of the country gets there first, for countries with several time zones. */
   place?: string;
 }
 
@@ -13,9 +13,17 @@ export interface Moment {
   celebrants: Celebrant[];
 }
 
+/** One of the times a country with several time zones reaches midnight. */
+export interface Crossing {
+  at: number;
+  places: string[];
+}
+
 export interface Season {
   year: number;
   moments: Moment[];
+  /** By country code, for countries with several time zones only. */
+  crossings: Record<string, Crossing[]>;
 }
 
 export type Phase =
@@ -62,22 +70,39 @@ export function newYearIn(tz: string, year: number): number {
   return wallClock - utcOffset(tz, estimate);
 }
 
+function crossingsOf({ zones }: Country, year: number): Crossing[] {
+  const byInstant = Map.groupBy(zones, ({ tz }) => newYearIn(tz, year));
+  return [...byInstant]
+    .toSorted(([a], [b]) => a - b)
+    .map(([at, group]) => ({
+      at,
+      places: group.map(({ place }) => place ?? ""),
+    }));
+}
+
 export function buildSeason(
   year: number,
   countries: Country[] = COUNTRIES,
 ): Season {
-  const byInstant = Map.groupBy(countries, ({ tz }) => newYearIn(tz, year));
+  const byInstant = Map.groupBy(countries, ({ zones }) =>
+    newYearIn(zones[0].tz, year),
+  );
   const moments = [...byInstant]
     .toSorted(([a], [b]) => a - b)
     .map(([at, group]) => ({
       at,
       celebrants: group
-        .map(({ code, name, place }) =>
+        .map(({ code, name, zones: [{ place }] }) =>
           place ? { code, name, place } : { code, name },
         )
         .toSorted((a, b) => a.name.localeCompare(b.name)),
     }));
-  return { year, moments };
+  const crossings = Object.fromEntries(
+    countries
+      .filter(({ zones }) => zones.length > 1)
+      .map((country) => [country.code, crossingsOf(country, year)]),
+  );
+  return { year, moments, crossings };
 }
 
 /** The season under way at `now`, or the next one once the finale has had its time on screen. */
