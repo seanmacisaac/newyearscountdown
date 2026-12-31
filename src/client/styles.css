@@ -191,8 +191,8 @@ select {
 }
 
 .feature {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 1.3rem;
   height: 100%;
   padding: 1.6rem 2rem;
@@ -251,7 +251,46 @@ select {
   line-height: 1.15;
 }
 
+.crossings {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.crossings li {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+  line-height: 1.1;
+}
+
+.crossings b {
+  display: block;
+  white-space: nowrap;
+}
+
+.crossings span {
+  font-size: 0.85rem;
+}
+
+.crowded span {
+  font-size: 0.72rem;
+}
+
+.crossings ~ .explore .facts {
+  font-size: 1.45rem;
+}
+
+.crossings .crossed {
+  color: var(--ink);
+  background: var(--gold);
+}
+
 .explore {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: minmax(0, 1fr);

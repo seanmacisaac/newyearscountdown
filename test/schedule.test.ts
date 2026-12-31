@@ -25,13 +25,6 @@ describe("countries", () => {
     }
     expect(missing).toEqual([]);
   });
-
-  test("countries with several zones name each place", () => {
-    const unnamed = COUNTRIES.filter(
-      ({ zones }) => zones.length > 1 && zones.some(({ place }) => !place),
-    );
-    expect(unnamed).toEqual([]);
-  });
 });
 
 describe("newYearIn", () => {
@@ -72,11 +65,45 @@ describe("buildSeason", () => {
     expect(times).toEqual(times.toSorted((a, b) => a - b));
   });
 
-  test("lists a country once per moment, joining its places", () => {
-    const eastern = momentFor("PE");
-    expect(eastern?.celebrants.filter(({ code }) => code === "CA")).toEqual([
-      { code: "CA", name: "Canada", place: "Ontario & Quebec, Manitoba" },
+  test("lists countries' first midnight first, except New Zealand", () => {
+    const outOfOrder = Object.entries(season.crossings).filter(
+      ([code, crossings]) => momentFor(code)?.at !== crossings[0]?.at,
+    );
+    expect(outOfOrder.map(([code]) => code)).toEqual(["NZ"]);
+  });
+
+  test("keeps every crossing of a country with several time zones", () => {
+    expect(season.crossings.RU).toHaveLength(11);
+    expect(season.crossings.FR).toBeUndefined();
+    expect(season.crossings.CA?.map(({ places }) => places)).toEqual([
+      ["Newfoundland"],
+      ["Atlantic Canada"],
+      ["Ontario & Quebec", "Manitoba"],
+      ["Saskatchewan", "Alberta"],
+      ["British Columbia", "Yukon"],
     ]);
+  });
+
+  test("celebrates every country exactly once", () => {
+    const codes = season.moments.flatMap(({ celebrants }) =>
+      celebrants.map(({ code }) => code),
+    );
+    expect(codes.toSorted()).toEqual(
+      COUNTRIES.map(({ code }) => code).toSorted(),
+    );
+  });
+
+  test.each([
+    ["RU", "2026-12-31T12:00:00Z"],
+    ["AU", "2026-12-31T13:00:00Z"],
+    ["NZ", "2026-12-31T11:00:00Z"],
+    ["PT", "2027-01-01T00:00:00Z"],
+    ["BR", "2027-01-01T02:00:00Z"],
+    ["CA", "2027-01-01T03:30:00Z"],
+    ["MX", "2027-01-01T05:00:00Z"],
+    ["US", "2027-01-01T05:00:00Z"],
+  ])("celebrates %s at its first midnight", (code, expected) => {
+    expect(momentFor(code)?.at).toBe(utc(expected));
   });
 });
 

@@ -1,7 +1,7 @@
 import { FACTS } from "../data/facts";
 import { progressByCountry, tally } from "../progress";
 import { slotAt, type Featured, type Slot } from "../rotation";
-import type { Celebrant, Moment, Season } from "../schedule";
+import type { Celebrant, Crossing, Moment, Season } from "../schedule";
 import { formatCountdown, formatTime } from "./clock";
 import { celebrantRow, fitList, flag, h } from "./dom";
 import { drawWorld, flyTo, type Shapes } from "./map";
@@ -9,6 +9,7 @@ import type { View } from "./view";
 
 const LATER_MOMENTS_SHOWN = 3;
 const LONG_NAME = 18;
+const CROWDED_CROSSINGS = 8;
 const COLOURS = {
   waiting: "#5560a8",
   partly: "#b98f3e",
@@ -23,12 +24,47 @@ const nameWithPlace = ({ name, place }: Celebrant): string =>
 const detail = (label: string, value: string): HTMLElement =>
   h("div", {}, h("dt", {}, label), h("dd", {}, value));
 
+const crossingStrip = (crossings: Crossing[], now: number): HTMLElement =>
+  h(
+    "ol",
+    {
+      className:
+        crossings.length > CROWDED_CROSSINGS
+          ? "crossings crowded"
+          : "crossings",
+    },
+    ...crossings.map(({ at, places }) =>
+      h(
+        "li",
+        { className: at <= now ? "crossed" : "" },
+        h("b", {}, formatTime(at).replace(":00", "")),
+        h("span", {}, places.join(", ")),
+      ),
+    ),
+  );
+
+function headingFor(
+  { place, at }: Featured,
+  crossings: Crossing[] | undefined,
+  now: number,
+): string {
+  if (at > now)
+    return `New year at ${formatTime(at)}${place ? ` · ${place}` : ""}`;
+  const next = crossings?.find((crossing) => crossing.at > now);
+  if (!next) return "All the way across!";
+  return `Still crossing! Next at ${formatTime(next.at)} · ${next.places.join(", ")}`;
+}
+
 function featureView(
-  { code, name, place, at }: Featured,
+  featured: Featured,
+  crossings: Crossing[] | undefined,
+  now: number,
   shapes: Shapes | undefined,
   fill: (code: string) => string,
 ): View {
+  const { code, name } = featured;
   const facts = FACTS.get(code);
+  const heading = headingFor(featured, crossings, now);
   const canvas = h("canvas", { className: "locator" });
   let stopFlight = () => {};
   let mountedAt = 0;
@@ -55,11 +91,7 @@ function featureView(
         h(
           "div",
           {},
-          h(
-            "p",
-            { className: "eyebrow" },
-            `New year at ${formatTime(at)}${place ? ` · ${place}` : ""}`,
-          ),
+          h("p", { className: "eyebrow" }, heading),
           h("h2", { className: name.length > LONG_NAME ? "long" : "" }, name),
           facts && h("p", { className: "greeting" }, `“${facts.greeting}”`),
         ),
@@ -73,6 +105,7 @@ function featureView(
           detail("Language", facts.language),
           detail("Animal", `${facts.animalEmoji} ${facts.animal}`),
         ),
+      crossings && crossingStrip(crossings, now),
       h(
         "div",
         { className: "explore" },
@@ -96,13 +129,14 @@ function featureView(
 }
 
 export function showcaseView(
-  { year, moments }: Season,
+  season: Season,
   next: Moment,
   now: number,
   shapes: Shapes | undefined,
 ): View {
-  const progress = progressByCountry(moments, now);
-  const { celebrated, total } = tally(progress);
+  const { year, moments, crossings } = season;
+  let progress = progressByCountry(season, now);
+  const { celebrated, total } = tally(season, now);
   const fill = (code: string) => COLOURS[progress.get(code) ?? "other"];
 
   const time = h("div", { className: "countdown" });
@@ -162,13 +196,21 @@ export function showcaseView(
     ),
     update: (at) => {
       time.textContent = formatCountdown(next.at - at);
-      const current = slotAt(moments, next, at);
+      const current = slotAt(season, next, at);
       if (!current) return;
       slotBar.style.width = `${Math.min(100, ((at - current.startsAt) / (current.endsAt - current.startsAt)) * 100)}%`;
       if (current.index === slot?.index) return;
       slot = current;
+      progress = progressByCountry(season, at);
+      if (shapes && world.isConnected) drawWorld(world, shapes, fill);
       feature?.dispose?.();
-      feature = featureView(current.featured, shapes, fill);
+      feature = featureView(
+        current.featured,
+        crossings[current.featured.code],
+        at,
+        shapes,
+        fill,
+      );
       panel.replaceChildren(feature.element);
       feature.mounted?.();
       for (const row of list.querySelectorAll("li")) {

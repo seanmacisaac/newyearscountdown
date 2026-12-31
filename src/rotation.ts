@@ -3,6 +3,7 @@ import {
   WARNING_MS,
   type Celebrant,
   type Moment,
+  type Season,
 } from "./schedule";
 
 export const SLOT_MS = 30_000;
@@ -20,8 +21,14 @@ export interface Slot {
   featured: Featured;
 }
 
-/** The countries up next, topped up from later new years so a lone Nepal doesn't loop for 15 minutes. */
-export function featuredPool(moments: Moment[], next: Moment): Featured[] {
+/**
+ * The countries up next, topped up from later new years so a lone Nepal doesn't loop for 15 minutes,
+ * then those already celebrated that still have a time zone to go.
+ */
+export function featuredPool(
+  { moments, crossings }: Season,
+  next: Moment,
+): Featured[] {
   const pool = new Map<string, Featured>();
   for (const { at, celebrants } of moments) {
     if (at < next.at) continue;
@@ -31,7 +38,15 @@ export function featuredPool(moments: Moment[], next: Moment): Featured[] {
         pool.set(celebrant.code, { ...celebrant, at });
     }
   }
-  return [...pool.values()];
+  const celebrated = moments.filter(({ at }) => at < next.at);
+  // Measured from the last celebration, not from now, so the pool holds still between celebrations.
+  const since = celebrated.at(-1)?.at ?? next.at;
+  const stillCrossing = celebrated
+    .flatMap(({ at, celebrants }) =>
+      celebrants.map((celebrant) => ({ ...celebrant, at })),
+    )
+    .filter(({ code }) => crossings[code]?.some(({ at }) => at > since));
+  return [...pool.values(), ...stillCrossing];
 }
 
 /**
@@ -39,11 +54,12 @@ export function featuredPool(moments: Moment[], next: Moment): Featured[] {
  * so the last one always gets its full time, and a reloaded page picks up where it left off.
  */
 export function slotAt(
-  moments: Moment[],
+  season: Season,
   next: Moment,
   now: number,
 ): Slot | undefined {
-  const pool = featuredPool(moments, next);
+  const { moments } = season;
+  const pool = featuredPool(season, next);
   const previous = moments.findLast(({ at }) => at < next.at);
   const opensAt = previous ? previous.at + CELEBRATE_MS : next.at - HOUR;
   const closesAt = next.at - WARNING_MS;

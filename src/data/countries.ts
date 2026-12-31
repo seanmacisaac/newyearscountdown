@@ -3,7 +3,7 @@ export type Continent =
 
 export interface Zone {
   tz: string;
-  /** Shown beside the country name when the country reaches midnight more than once. */
+  /** Which part of the country this is, for countries with several time zones. */
   place?: string;
 }
 
@@ -12,9 +12,18 @@ export interface Country {
   code: string;
   name: string;
   continent: Continent;
-  zones: Zone[];
+  /**
+   * The first one is when the whole country is celebrated. That's its earliest midnight, except in
+   * New Zealand, where the Chathams (about 600 people) are 45 minutes ahead of the main islands.
+   */
+  zones: [Zone, ...Zone[]];
   /** Territories get celebrated too, but are left out of the "countries so far" tally. */
   territory?: true;
+}
+
+function parseZone(text: string): Zone {
+  const [tz = "", place] = text.trim().split("=");
+  return place ? { tz, place } : { tz };
 }
 
 const list = (continent: Continent, rows: string): Country[] =>
@@ -29,10 +38,7 @@ const list = (continent: Continent, rows: string): Country[] =>
         code,
         name,
         continent,
-        zones: zones.split(";").map((zone) => {
-          const [tz = "", place] = zone.trim().split("=");
-          return place ? { tz, place } : { tz };
-        }),
+        zones: zones.split(";").map(parseZone) as Country["zones"],
         ...(kind === "territory" ? { territory: true as const } : {}),
       };
     });
@@ -48,7 +54,7 @@ KI | Kiribati | Pacific/Kiritimati=Kiritimati; Pacific/Kanton=Phoenix Islands; P
 MH | Marshall Islands | Pacific/Majuro
 NR | Nauru | Pacific/Nauru
 NZ | New Zealand | Pacific/Auckland=main islands; Pacific/Chatham=Chatham Islands
-PG | Papua New Guinea | Pacific/Port_Moresby=Port Moresby; Pacific/Bougainville=Bougainville
+PG | Papua New Guinea | Pacific/Bougainville=Bougainville; Pacific/Port_Moresby=Port Moresby
 PW | Palau | Pacific/Palau
 SB | Solomon Islands | Pacific/Guadalcanal
 TO | Tonga | Pacific/Tongatapu
@@ -60,7 +66,7 @@ CK | Cook Islands | Pacific/Rarotonga | territory
 GU | Guam | Pacific/Guam | territory
 NC | New Caledonia | Pacific/Noumea | territory
 NU | Niue | Pacific/Niue | territory
-PF | French Polynesia | Pacific/Tahiti=Tahiti; Pacific/Marquesas=Marquesas; Pacific/Gambier=Gambier Islands | territory
+PF | French Polynesia | Pacific/Gambier=Gambier Islands; Pacific/Marquesas=Marquesas; Pacific/Tahiti=Tahiti | territory
 `,
   ),
   ...list(
