@@ -12,6 +12,7 @@ bun start
 
 Open <http://localhost:2027>, click **Start the party** (browsers won't play sound without a click), press **F** for full screen and AirPlay it to the TV.
 
+- Each country is celebrated once, when its first time zone reaches midnight.
 - Between new years it tours the countries coming up, 30 seconds each, with flags, facts, animals and a map. The little world map turns gold as countries reach the new year.
 - One minute before each new year an alarm rounds everyone up.
 - The last ten seconds are a big countdown with every country to shout.

@@ -1,18 +1,15 @@
 export type Continent =
   "Africa" | "Asia" | "Europe" | "North America" | "Oceania" | "South America";
 
-export interface Zone {
-  tz: string;
-  /** Shown beside the country name when the country reaches midnight more than once. */
-  place?: string;
-}
-
 export interface Country {
   /** ISO 3166-1 alpha-2, which also names its files in public/flags. */
   code: string;
   name: string;
   continent: Continent;
-  zones: Zone[];
+  /** The first of its time zones to reach midnight, when the whole country is celebrated. */
+  tz: string;
+  /** Where that is, when it's a corner of the country and not where most people live. */
+  place?: string;
   /** Territories get celebrated too, but are left out of the "countries so far" tally. */
   territory?: true;
 }
@@ -22,33 +19,33 @@ const list = (continent: Continent, rows: string): Country[] =>
     .trim()
     .split("\n")
     .map((row) => {
-      const [code = "", name = "", zones = "", kind] = row
+      const [code = "", name = "", zone = "", kind] = row
         .split("|")
         .map((cell) => cell.trim());
+      const [tz = "", place] = zone.split("=");
       return {
         code,
         name,
         continent,
-        zones: zones.split(";").map((zone) => {
-          const [tz = "", place] = zone.trim().split("=");
-          return place ? { tz, place } : { tz };
-        }),
+        tz,
+        ...(place ? { place } : {}),
         ...(kind === "territory" ? { territory: true as const } : {}),
       };
     });
 
+// New Zealand goes by its main islands: the Chathams, home to about 600 people, are 45 minutes ahead.
 export const COUNTRIES: Country[] = [
   ...list(
     "Oceania",
     `
-AU | Australia | Australia/Sydney=Sydney & Melbourne; Australia/Adelaide=Adelaide; Australia/Brisbane=Brisbane; Australia/Darwin=Darwin; Australia/Perth=Perth
+AU | Australia | Australia/Sydney
 FJ | Fiji | Pacific/Fiji
-FM | Micronesia | Pacific/Pohnpei=Pohnpei & Kosrae; Pacific/Chuuk=Chuuk & Yap
-KI | Kiribati | Pacific/Kiritimati=Kiritimati; Pacific/Kanton=Phoenix Islands; Pacific/Tarawa=Tarawa
+FM | Micronesia | Pacific/Pohnpei=Pohnpei & Kosrae
+KI | Kiribati | Pacific/Kiritimati=Kiritimati
 MH | Marshall Islands | Pacific/Majuro
 NR | Nauru | Pacific/Nauru
-NZ | New Zealand | Pacific/Auckland=main islands; Pacific/Chatham=Chatham Islands
-PG | Papua New Guinea | Pacific/Port_Moresby=Port Moresby; Pacific/Bougainville=Bougainville
+NZ | New Zealand | Pacific/Auckland
+PG | Papua New Guinea | Pacific/Bougainville=Bougainville
 PW | Palau | Pacific/Palau
 SB | Solomon Islands | Pacific/Guadalcanal
 TO | Tonga | Pacific/Tongatapu
@@ -60,7 +57,7 @@ CK | Cook Islands | Pacific/Rarotonga | territory
 GU | Guam | Pacific/Guam | territory
 NC | New Caledonia | Pacific/Noumea | territory
 NU | Niue | Pacific/Niue | territory
-PF | French Polynesia | Pacific/Tahiti=Tahiti; Pacific/Marquesas=Marquesas; Pacific/Gambier=Gambier Islands | territory
+PF | French Polynesia | Pacific/Gambier=Gambier Islands | territory
 `,
   ),
   ...list(
@@ -77,7 +74,7 @@ BT | Bhutan | Asia/Thimphu
 CN | China | Asia/Shanghai
 GE | Georgia | Asia/Tbilisi
 HK | Hong Kong | Asia/Hong_Kong | territory
-ID | Indonesia | Asia/Jayapura=Papua; Asia/Makassar=Bali; Asia/Jakarta=Jakarta
+ID | Indonesia | Asia/Jayapura=Papua
 IL | Israel | Asia/Jerusalem
 IN | India | Asia/Kolkata
 IQ | Iraq | Asia/Baghdad
@@ -94,7 +91,7 @@ LA | Laos | Asia/Vientiane
 LB | Lebanon | Asia/Beirut
 LK | Sri Lanka | Asia/Colombo
 MM | Myanmar | Asia/Yangon
-MN | Mongolia | Asia/Ulaanbaatar=Ulaanbaatar; Asia/Hovd=Khovd
+MN | Mongolia | Asia/Ulaanbaatar
 MV | Maldives | Indian/Maldives
 MY | Malaysia | Asia/Kuala_Lumpur
 NP | Nepal | Asia/Kathmandu
@@ -133,7 +130,7 @@ CZ | Czechia | Europe/Prague
 DE | Germany | Europe/Berlin
 DK | Denmark | Europe/Copenhagen
 EE | Estonia | Europe/Tallinn
-ES | Spain | Europe/Madrid=mainland; Atlantic/Canary=Canary Islands
+ES | Spain | Europe/Madrid
 FI | Finland | Europe/Helsinki
 FR | France | Europe/Paris
 GB | United Kingdom | Europe/London
@@ -155,10 +152,10 @@ MT | Malta | Europe/Malta
 NL | Netherlands | Europe/Amsterdam
 NO | Norway | Europe/Oslo
 PL | Poland | Europe/Warsaw
-PT | Portugal | Europe/Lisbon=mainland; Atlantic/Azores=Azores
+PT | Portugal | Europe/Lisbon
 RO | Romania | Europe/Bucharest
 RS | Serbia | Europe/Belgrade
-RU | Russia | Asia/Kamchatka=Kamchatka; Asia/Magadan=Magadan; Asia/Vladivostok=Vladivostok; Asia/Yakutsk=Yakutsk; Asia/Irkutsk=Lake Baikal; Asia/Novosibirsk=Novosibirsk; Asia/Omsk=Omsk; Asia/Yekaterinburg=Ural Mountains; Europe/Samara=Samara; Europe/Moscow=Moscow; Europe/Kaliningrad=Kaliningrad
+RU | Russia | Asia/Kamchatka=Kamchatka
 SE | Sweden | Europe/Stockholm
 SI | Slovenia | Europe/Ljubljana
 SK | Slovakia | Europe/Bratislava
@@ -176,7 +173,7 @@ BF | Burkina Faso | Africa/Ouagadougou
 BI | Burundi | Africa/Bujumbura
 BJ | Benin | Africa/Porto-Novo
 BW | Botswana | Africa/Gaborone
-CD | DR Congo | Africa/Lubumbashi=Lubumbashi; Africa/Kinshasa=Kinshasa
+CD | DR Congo | Africa/Lubumbashi=Lubumbashi
 CF | Central African Republic | Africa/Bangui
 CG | Republic of the Congo | Africa/Brazzaville
 CI | Côte d'Ivoire | Africa/Abidjan
@@ -234,7 +231,7 @@ AG | Antigua and Barbuda | America/Antigua
 BB | Barbados | America/Barbados
 BS | The Bahamas | America/Nassau
 BZ | Belize | America/Belize
-CA | Canada | America/St_Johns=Newfoundland; America/Halifax=Atlantic Canada; America/Toronto=Ontario & Quebec; America/Winnipeg=Manitoba; America/Regina=Saskatchewan; America/Edmonton=Alberta; America/Vancouver=British Columbia; America/Whitehorse=Yukon
+CA | Canada | America/St_Johns=Newfoundland
 CR | Costa Rica | America/Costa_Rica
 CU | Cuba | America/Havana
 DM | Dominica | America/Dominica
@@ -246,12 +243,12 @@ HT | Haiti | America/Port-au-Prince
 JM | Jamaica | America/Jamaica
 KN | Saint Kitts and Nevis | America/St_Kitts
 LC | Saint Lucia | America/St_Lucia
-MX | Mexico | America/Cancun=Cancún; America/Mexico_City=Mexico City; America/Mazatlan=Mazatlán; America/Tijuana=Tijuana
+MX | Mexico | America/Cancun=Cancún
 NI | Nicaragua | America/Managua
 PA | Panama | America/Panama
 SV | El Salvador | America/El_Salvador
 TT | Trinidad and Tobago | America/Port_of_Spain
-US | United States | America/New_York=Eastern; America/Chicago=Central; America/Denver=Mountain; America/Los_Angeles=Pacific; America/Anchorage=Alaska; Pacific/Honolulu=Hawaii
+US | United States | America/New_York
 VC | Saint Vincent and the Grenadines | America/St_Vincent
 AW | Aruba | America/Aruba | territory
 BM | Bermuda | Atlantic/Bermuda | territory
@@ -264,10 +261,10 @@ PR | Puerto Rico | America/Puerto_Rico | territory
     `
 AR | Argentina | America/Argentina/Buenos_Aires
 BO | Bolivia | America/La_Paz
-BR | Brazil | America/Noronha=Fernando de Noronha; America/Sao_Paulo=Rio & São Paulo; America/Manaus=Manaus; America/Rio_Branco=Acre
-CL | Chile | America/Santiago=mainland; Pacific/Easter=Easter Island
+BR | Brazil | America/Noronha=Fernando de Noronha
+CL | Chile | America/Santiago
 CO | Colombia | America/Bogota
-EC | Ecuador | America/Guayaquil=mainland; Pacific/Galapagos=Galápagos
+EC | Ecuador | America/Guayaquil
 GY | Guyana | America/Guyana
 PE | Peru | America/Lima
 PY | Paraguay | America/Asuncion

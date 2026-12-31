@@ -1,23 +1,19 @@
 import { COUNTRY_BY_CODE } from "./data/countries";
 import type { Moment } from "./schedule";
 
-export type Progress = "waiting" | "partly" | "done";
+export type Progress = "waiting" | "done";
 
-/** How far each country has got; big ones cross into the new year a piece at a time. */
 export function progressByCountry(
   moments: Moment[],
   now: number,
 ): Map<string, Progress> {
-  const progress = new Map<string, Progress>();
-  for (const { at, celebrants } of moments) {
-    for (const { code } of celebrants) {
-      const before = progress.get(code);
-      if (at <= now) progress.set(code, "done");
-      else if (before === undefined) progress.set(code, "waiting");
-      else if (before === "done") progress.set(code, "partly");
-    }
-  }
-  return progress;
+  return new Map(
+    moments.flatMap(({ at, celebrants }) =>
+      celebrants.map(
+        ({ code }) => [code, at <= now ? "done" : "waiting"] as const,
+      ),
+    ),
+  );
 }
 
 export function tally(progress: Map<string, Progress>): {
@@ -28,7 +24,7 @@ export function tally(progress: Map<string, Progress>): {
     ([code]) => !COUNTRY_BY_CODE.get(code)?.territory,
   );
   return {
-    celebrated: countries.filter(([, state]) => state !== "waiting").length,
+    celebrated: countries.filter(([, state]) => state === "done").length,
     total: countries.length,
   };
 }

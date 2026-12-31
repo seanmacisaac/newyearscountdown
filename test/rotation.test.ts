@@ -60,12 +60,11 @@ describe("slotAt", () => {
 });
 
 describe("progressByCountry", () => {
-  test("tracks countries that cross over in pieces", () => {
+  test("counts a country as done from its first midnight", () => {
     const at = (iso: string) =>
       progressByCountry(moments, Date.parse(iso)).get("US");
     expect(at("2027-01-01T04:59:59Z")).toBe("waiting");
-    expect(at("2027-01-01T05:00:00Z")).toBe("partly");
-    expect(at("2027-01-01T10:00:00Z")).toBe("done");
+    expect(at("2027-01-01T05:00:00Z")).toBe("done");
   });
 
   test("tallies countries but not territories", () => {

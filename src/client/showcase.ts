@@ -11,7 +11,6 @@ const LATER_MOMENTS_SHOWN = 3;
 const LONG_NAME = 18;
 const COLOURS = {
   waiting: "#5560a8",
-  partly: "#b98f3e",
   done: "#ffd166",
   other: "#474f86",
   featured: "#ff5d8f",

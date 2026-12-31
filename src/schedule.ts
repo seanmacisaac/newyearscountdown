@@ -3,7 +3,7 @@ import { COUNTRIES, type Country } from "./data/countries";
 export interface Celebrant {
   code: string;
   name: string;
-  /** Which part of the country, for countries that reach midnight more than once. */
+  /** Which corner of the country gets there first, if that needs saying. */
   place?: string;
 }
 
@@ -66,25 +66,16 @@ export function buildSeason(
   year: number,
   countries: Country[] = COUNTRIES,
 ): Season {
-  const byInstant = new Map<number, Map<string, Celebrant>>();
-  for (const { code, name, zones } of countries) {
-    for (const { tz, place } of zones) {
-      const at = newYearIn(tz, year);
-      const celebrants = byInstant.get(at) ?? new Map<string, Celebrant>();
-      byInstant.set(at, celebrants);
-      const existing = celebrants.get(code);
-      if (existing?.place && place) existing.place += `, ${place}`;
-      else if (!existing)
-        celebrants.set(code, place ? { code, name, place } : { code, name });
-    }
-  }
+  const byInstant = Map.groupBy(countries, ({ tz }) => newYearIn(tz, year));
   const moments = [...byInstant]
     .toSorted(([a], [b]) => a - b)
-    .map(([at, celebrants]) => ({
+    .map(([at, group]) => ({
       at,
-      celebrants: [...celebrants.values()].toSorted((a, b) =>
-        a.name.localeCompare(b.name),
-      ),
+      celebrants: group
+        .map(({ code, name, place }) =>
+          place ? { code, name, place } : { code, name },
+        )
+        .toSorted((a, b) => a.name.localeCompare(b.name)),
     }));
   return { year, moments };
 }
