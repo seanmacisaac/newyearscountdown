@@ -109,13 +109,17 @@ const worldCamera = ({ width, height }: HTMLCanvasElement): Camera => ({
   squeeze: 1,
 });
 
-function cameraFor(canvas: HTMLCanvasElement, box: Box): Camera {
+function cameraFor(
+  canvas: HTMLCanvasElement,
+  box: Box,
+  { filling = 0.6, minDegrees = MIN_VISIBLE_DEGREES } = {},
+): Camera {
   const { lon, lat } = middle(box);
   const squeeze = Math.max(0.25, Math.cos((lat * Math.PI) / 180));
   const scale = Math.min(
-    (canvas.width * 0.6) / Math.max(0.01, (box.east - box.west) * squeeze),
-    (canvas.height * 0.6) / Math.max(0.01, box.north - box.south),
-    canvas.height / MIN_VISIBLE_DEGREES,
+    (canvas.width * filling) / Math.max(0.01, (box.east - box.west) * squeeze),
+    (canvas.height * filling) / Math.max(0.01, box.north - box.south),
+    canvas.height / minDegrees,
   );
   return { lon, lat, scale, squeeze };
 }
@@ -131,6 +135,30 @@ function between(from: Camera, to: Camera, t: number): Camera {
     scale: from.scale * (to.scale / from.scale) ** eased,
     squeeze: mix(from.squeeze, to.squeeze, eased),
   };
+}
+
+const CLEAR_SHAPE_DEGREES = 2;
+
+/** Whether a country is one recognisable outline and not a sprinkle of islands. */
+export function hasClearShape(shapes: Shapes, code: string): boolean {
+  const largest = (ringsOf(shapes).get(code) ?? [])
+    .map(({ box }) => Math.max(box.east - box.west, box.north - box.south))
+    .toSorted((a, b) => b - a)[0];
+  return largest !== undefined && largest >= CLEAR_SHAPE_DEGREES;
+}
+
+export function drawOutline(
+  canvas: HTMLCanvasElement,
+  shapes: Shapes,
+  code: string,
+  colour: string,
+): void {
+  const box = mainBox(shapes, code);
+  if (!box) return;
+  fitCanvas(canvas);
+  const only = { [code]: shapes[code] ?? [] };
+  const camera = cameraFor(canvas, box, { filling: 0.95, minDegrees: 0.1 });
+  draw(canvas, only, camera, () => colour);
 }
 
 function draw(

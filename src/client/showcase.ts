@@ -6,6 +6,7 @@ import { formatCountdown, formatTime } from "./clock";
 import { celebrantRow, fitList, flag, h } from "./dom";
 import { drawWorld, flyTo, type Shapes } from "./map";
 import type { Sounds } from "./sounds";
+import { quizView } from "./quiz-view";
 import type { View } from "./view";
 
 const LATER_MOMENTS_SHOWN = 3;
@@ -225,27 +226,31 @@ export function showcaseView(
       const current = slotAt(season, next, at);
       if (!current) return;
       slotBar.style.width = `${Math.min(100, ((at - current.startsAt) / (current.endsAt - current.startsAt)) * 100)}%`;
-      if (current.index === slot?.index) return;
+      if (current.index === slot?.index) {
+        feature?.update?.(at);
+        return;
+      }
       slot = current;
       progress = progressByCountry(season, at);
       if (shapes && world.isConnected) drawWorld(world, shapes, fill);
       feature?.dispose?.();
-      feature = featureView(
-        current.featured,
-        crossings[current.featured.code],
-        at,
-        shapes,
-        fill,
-        sounds,
-        at - current.startsAt,
-      );
+      feature =
+        (current.quizOn && quizView(current, current.quizOn, shapes, sounds)) ??
+        featureView(
+          current.featured,
+          crossings[current.featured.code],
+          at,
+          shapes,
+          fill,
+          sounds,
+          at - current.startsAt,
+        );
       panel.replaceChildren(feature.element);
       feature.mounted?.();
       for (const row of list.querySelectorAll("li")) {
-        row.classList.toggle(
-          "active",
-          row.dataset.code === current.featured.code,
-        );
+        const isShown =
+          !current.quizOn && row.dataset.code === current.featured.code;
+        row.classList.toggle("active", isShown);
       }
     },
     layout: () => {
