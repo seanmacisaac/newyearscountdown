@@ -6,7 +6,7 @@ import { drawOutline, hasClearShape, type Shapes } from "./map";
 import type { Sounds } from "./sounds";
 import type { View } from "./view";
 
-const THINKING_MS = 15_000;
+const THINKING_MS = 10_000;
 const LETTERS = ["A", "B", "C", "D"];
 const OUTLINE_COLOUR = "#ff5d8f";
 
