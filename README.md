@@ -15,6 +15,7 @@ Open <http://localhost:2027>, click **Start the party** (browsers won't play sou
 - Each country is celebrated once, when its first time zone reaches midnight. Countries with several time zones show when each part gets there.
 - Between new years it tours the countries coming up, 30 seconds each, with flags, facts (two at a time, different ones on the next visit), animals, a map and a clip of the anthem (**M** mutes the anthems, never the alarm). The little world map turns gold as countries reach the new year.
 - Every fifth turn is a quiz: two questions about the last four countries shown, each with 10 seconds to guess and 5 seconds of answer.
+- Click a country (its flag or name in the lists, or either map) to see it in the next 30 seconds, or double-click for two quiz questions about it. Several clicks queue up.
 - One minute before each new year an alarm rounds everyone up.
 - The last ten seconds are a big countdown with every country to shout.
 - Then: fireworks and Auld Lang Syne.

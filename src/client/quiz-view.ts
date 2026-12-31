@@ -1,5 +1,9 @@
-import { COUNTRY_BY_CODE } from "../data/countries";
-import { makeQuiz, type Question } from "../quiz";
+import {
+  makeQuiz,
+  makeRequestedQuiz,
+  optionLabel,
+  type Question,
+} from "../quiz";
 import type { Showing, Slot } from "../rotation";
 import { flag, h } from "./dom";
 import { drawOutline, hasClearShape, type Shapes } from "./map";
@@ -10,9 +14,6 @@ const THINKING_MS = 10_000;
 const LETTERS = ["A", "B", "C", "D"];
 const OUTLINE_COLOUR = "#ff5d8f";
 
-const nameOf = (code: string): string =>
-  COUNTRY_BY_CODE.get(code)?.name ?? code;
-
 function clueElement(
   question: Question,
   answer: string,
@@ -20,6 +21,8 @@ function clueElement(
 ): HTMLElement {
   switch (question.kind) {
     case "flag":
+    case "whichCapital":
+    case "whichAnimal":
       return flag(answer, "a mystery country");
     case "shape":
       return canvas;
@@ -36,16 +39,18 @@ export function quizView(
   sounds: Sounds,
 ): View | undefined {
   const seed = Math.floor(slot.startsAt / 1_000);
-  const quiz = makeQuiz(
-    recent,
-    seed,
-    (code) => shapes !== undefined && hasClearShape(shapes, code),
-  );
+  const isClear = (code: string) =>
+    shapes !== undefined && hasClearShape(shapes, code);
+  const [subject] = recent;
+  const quiz =
+    slot.requestedRound && subject
+      ? makeRequestedQuiz(subject, slot.requestedRound, seed, isClear)
+      : makeQuiz(recent, seed, isClear);
   if (!quiz) return undefined;
   const { question, answer, options } = quiz;
   const canvas = h("canvas");
   const rows = options.map((code, i) =>
-    h("li", {}, h("b", {}, LETTERS[i]), nameOf(code)),
+    h("li", {}, h("b", {}, LETTERS[i]), optionLabel(question, code)),
   );
   let revealed = false;
 
@@ -63,7 +68,7 @@ export function quizView(
       rows.forEach((row, i) => {
         const isRight = options[i] === answer;
         row.classList.add(isRight ? "right" : "wrong");
-        if (isRight) row.append(flag(answer, nameOf(answer)));
+        if (isRight) row.append(flag(answer, optionLabel(question, answer)));
       });
       sounds.quizReveal();
     },

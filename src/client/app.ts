@@ -3,6 +3,7 @@ import { createClock, formatTime, parseTimestamp } from "./clock";
 import { celebrantRow, fitList, h } from "./dom";
 import { startFireworks } from "./fireworks";
 import type { Shapes } from "./map";
+import { Requests } from "../requests";
 import { showcaseView } from "./showcase";
 import { Sounds } from "./sounds";
 import type { View } from "./view";
@@ -103,11 +104,12 @@ function viewFor(
   season: Season,
   phase: Phase,
   now: number,
+  requests: Requests,
   shapes?: Shapes,
 ): View {
   switch (phase.kind) {
     case "showcase":
-      return showcaseView(season, phase.next, now, shapes, sounds);
+      return showcaseView(season, phase.next, now, shapes, sounds, requests);
     case "warning":
     case "final":
       return countdownView(phase.kind, phase.next);
@@ -136,6 +138,7 @@ async function playPartySong(): Promise<void> {
 }
 
 function run(season: Season, shapes?: Shapes): void {
+  const requests = new Requests();
   let view: View | undefined;
   let shownKey = "";
   let previous = clock.now();
@@ -149,7 +152,7 @@ function run(season: Season, shapes?: Shapes): void {
       const isOnTime = !isFirst && now - previous <= MAX_SOUND_LATENESS_MS;
       shownKey = key;
       view?.dispose?.();
-      view = viewFor(season, phase, now, shapes);
+      view = viewFor(season, phase, now, requests, shapes);
       stage?.replaceChildren(view.element);
       view.update?.(now);
       view.layout?.();
@@ -262,6 +265,11 @@ function startScreen(season: Season, shapes?: Shapes): HTMLElement {
       "p",
       { className: "hint keys" },
       "Press F for full screen, or M to mute the anthems.",
+    ),
+    h(
+      "p",
+      { className: "hint" },
+      "Click a country to see it next. Double-click for a quiz on it!",
     ),
     h(
       "p",
