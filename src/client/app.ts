@@ -127,6 +127,10 @@ function playCues(phase: Phase, previous: number, now: number): void {
   }
 }
 
+async function playPartySong(): Promise<void> {
+  if (!(await sounds.playMusic(PARTY_SONG))) sounds.auldLangSyne();
+}
+
 function run(season: Season, shapes?: Shapes): void {
   let view: View | undefined;
   let shownKey = "";
@@ -149,7 +153,7 @@ function run(season: Season, shapes?: Shapes): void {
       if (isOnTime && phase.kind === "warning") sounds.alarm();
       if (isOnTime && phase.kind === "celebrate") {
         sounds.fanfare();
-        setTimeout(() => void sounds.playMusic(PARTY_SONG), FANFARE_MS);
+        setTimeout(() => void playPartySong(), FANFARE_MS);
       }
     }
     view?.update?.(now);

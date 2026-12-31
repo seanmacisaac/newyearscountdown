@@ -12,6 +12,45 @@ const E5 = 659.25;
 const G5 = 783.99;
 const C6 = 1046.5;
 
+const C4 = 261.63;
+const D4 = 293.66;
+const F4 = 349.23;
+const G4 = 392;
+const A4 = 440;
+const D5 = 587.33;
+const SECONDS_PER_BEAT = 0.6;
+/** Frequency and length in beats. */
+const AULD_LANG_SYNE: Array<[number, number]> = [
+  [D5, 1],
+  [C5, 1.5],
+  [A4, 0.5],
+  [A4, 1],
+  [F4, 1],
+  [G4, 1.5],
+  [F4, 0.5],
+  [G4, 1],
+  [D5, 1],
+  [C5, 1.5],
+  [A4, 0.5],
+  [A4, 1],
+  [C5, 1],
+  [D5, 3],
+  [D5, 1],
+  [C5, 1.5],
+  [A4, 0.5],
+  [A4, 1],
+  [F4, 1],
+  [G4, 1.5],
+  [F4, 0.5],
+  [G4, 1],
+  [A4, 1],
+  [F4, 1.5],
+  [D4, 0.5],
+  [D4, 1],
+  [C4, 1],
+  [F4, 3],
+];
+
 const MUSIC_VOLUME = 0.8;
 const MUSIC_FADE_SECONDS = 0.6;
 
@@ -170,6 +209,28 @@ export class Sounds {
       ...whistles,
       ...call,
     ]);
+  }
+
+  /** The chorus, for when there's no recording to play. */
+  auldLangSyne(): void {
+    let start = 0;
+    const melody = AULD_LANG_SYNE.map(([frequency, beats]) => {
+      const note: Note = {
+        frequency,
+        start: start * SECONDS_PER_BEAT,
+        duration: beats * SECONDS_PER_BEAT * 0.95,
+        type: "triangle",
+        volume: 0.35,
+      };
+      start += beats;
+      return note;
+    });
+    this.play(
+      melody.flatMap((note) => [
+        note,
+        { ...note, frequency: note.frequency / 2 },
+      ]),
+    );
   }
 
   tick(secondsLeft: number): void {
