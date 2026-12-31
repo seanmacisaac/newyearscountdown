@@ -5,6 +5,7 @@ import type { Celebrant, Crossing, Moment, Season } from "../schedule";
 import { formatCountdown, formatTime } from "./clock";
 import { celebrantRow, fitList, flag, h } from "./dom";
 import { drawWorld, flyTo, type Shapes } from "./map";
+import type { Sounds } from "./sounds";
 import type { View } from "./view";
 
 const LATER_MOMENTS_SHOWN = 3;
@@ -16,6 +17,15 @@ const COLOURS = {
   done: "#ffd166",
   other: "#474f86",
   featured: "#ff5d8f",
+};
+
+/** Territories that use another country's anthem on official occasions. */
+const ANTHEM_SHARED_WITH: Record<string, string> = {
+  AS: "US",
+  BM: "GB",
+  HK: "CN",
+  NC: "FR",
+  PF: "FR",
 };
 
 const nameWithPlace = ({ name, place }: Celebrant): string =>
@@ -61,14 +71,21 @@ function featureView(
   now: number,
   shapes: Shapes | undefined,
   fill: (code: string) => string,
+  sounds: Sounds,
+  elapsed: number,
 ): View {
   const { code, name } = featured;
   const facts = FACTS.get(code);
   const heading = headingFor(featured, crossings, now);
+  const nowPlaying = h(
+    "span",
+    { className: "now-playing", hidden: true },
+    "🎵 National anthem",
+  );
   const canvas = h("canvas", { className: "locator" });
   let stopFlight = () => {};
   let mountedAt = 0;
-  const fly = (elapsed: number) => {
+  const fly = (flightTime: number) => {
     if (!shapes) return;
     stopFlight();
     stopFlight = flyTo(
@@ -77,7 +94,7 @@ function featureView(
       code,
       (other) => (other === code ? COLOURS.featured : fill(other)),
       COLOURS.featured,
-      elapsed,
+      flightTime,
     );
   };
   return {
@@ -114,17 +131,25 @@ function featureView(
           { className: "facts" },
           ...(facts?.facts ?? []).map((fact) => h("li", {}, fact)),
         ),
-        canvas,
+        h("div", { className: "map-frame" }, canvas, nowPlaying),
       ),
     ),
     mounted: () => {
       mountedAt = performance.now();
+      void sounds
+        .playMusic(ANTHEM_SHARED_WITH[code] ?? code, elapsed / 1_000)
+        .then((playing) => {
+          nowPlaying.hidden = !playing;
+        });
       fly(0);
     },
     layout: () => {
       if (mountedAt) fly(performance.now() - mountedAt);
     },
-    dispose: () => stopFlight(),
+    dispose: () => {
+      stopFlight();
+      sounds.stopMusic();
+    },
   };
 }
 
@@ -133,6 +158,7 @@ export function showcaseView(
   next: Moment,
   now: number,
   shapes: Shapes | undefined,
+  sounds: Sounds,
 ): View {
   const { year, moments, crossings } = season;
   let progress = progressByCountry(season, now);
@@ -210,6 +236,8 @@ export function showcaseView(
         at,
         shapes,
         fill,
+        sounds,
+        at - current.startsAt,
       );
       panel.replaceChildren(feature.element);
       feature.mounted?.();

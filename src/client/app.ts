@@ -10,6 +10,8 @@ import type { View } from "./view";
 const TICK_MS = 100;
 /** A sound this late (after a sleep or a stalled tab) would only confuse people. */
 const MAX_SOUND_LATENESS_MS = 3_000;
+const PARTY_SONG = "auld-lang-syne";
+const FANFARE_MS = 4_000;
 const REHEARSAL_LEAD_MS = 75_000;
 
 const stage = document.querySelector<HTMLElement>("#stage");
@@ -105,7 +107,7 @@ function viewFor(
 ): View {
   switch (phase.kind) {
     case "showcase":
-      return showcaseView(season, phase.next, now, shapes);
+      return showcaseView(season, phase.next, now, shapes, sounds);
     case "warning":
     case "final":
       return countdownView(phase.kind, phase.next);
@@ -145,7 +147,10 @@ function run(season: Season, shapes?: Shapes): void {
       view.layout?.();
       view.mounted?.();
       if (isOnTime && phase.kind === "warning") sounds.alarm();
-      if (isOnTime && phase.kind === "celebrate") sounds.fanfare();
+      if (isOnTime && phase.kind === "celebrate") {
+        sounds.fanfare();
+        setTimeout(() => void sounds.playMusic(PARTY_SONG), FANFARE_MS);
+      }
     }
     view?.update?.(now);
     playCues(phase, previous, now);
@@ -248,12 +253,19 @@ function startScreen(season: Season, shapes?: Shapes): HTMLElement {
       ),
     start,
     h("p", {}, test, rehearsal),
-    h("p", { className: "hint" }, "Press F for full screen."),
+    h(
+      "p",
+      { className: "hint" },
+      "Press F for full screen, or M to mute the anthems.",
+    ),
   );
 }
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "f" && !event.metaKey && !event.ctrlKey) toggleFullscreen();
+  if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  if (event.key === "f") toggleFullscreen();
+  if (event.key === "m")
+    document.body.classList.toggle("music-muted", sounds.toggleMusic());
 });
 
 try {

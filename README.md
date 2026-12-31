@@ -13,10 +13,10 @@ bun start
 Open <http://localhost:2027>, click **Start the party** (browsers won't play sound without a click), press **F** for full screen and AirPlay it to the TV.
 
 - Each country is celebrated once, when its first time zone reaches midnight. Countries with several time zones show when each part gets there.
-- Between new years it tours the countries coming up, 30 seconds each, with flags, facts, animals and a map. The little world map turns gold as countries reach the new year.
+- Between new years it tours the countries coming up, 30 seconds each, with flags, facts, animals, a map and a clip of the anthem (**M** mutes the anthems, never the alarm). The little world map turns gold as countries reach the new year.
 - One minute before each new year an alarm rounds everyone up.
 - The last ten seconds are a big countdown with every country to shout.
-- Then: fireworks.
+- Then: fireworks and Auld Lang Syne.
 
 ## Rehearsing
 
@@ -38,9 +38,11 @@ Midnights come from the IANA time zone data inside Bun, so upgrade Bun each Dece
 - `src/data/countries.ts`: countries and their time zones
 - `src/data/facts.ts`: facts, greetings and animals
 - `public/map.json`: built by `tools/build-map.ts` from Natural Earth's [1:50m countries](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson)
+- `public/anthems`: built by `tools/fetch-anthems.ts` from the recordings listed in `tools/anthem-sources.json`
 
 ## Thanks
 
+- Anthem recordings are from [Wikimedia Commons](https://commons.wikimedia.org), mostly the United States Navy Band's public domain ones. Each clip is trimmed and volume-matched; performers, licences and links are in [`src/data/anthem-credits.json`](src/data/anthem-credits.json), and clips of CC BY-SA recordings stay under the same licence. Nine countries without a recording use MIDI files from [midiworld.com](https://www.midiworld.com) and [hamienet.com](https://www.hamienet.com).
 - [flaglog.com](https://flaglog.com/country-codes/) for flags; the Syrian and Kyrgyz ones are from Wikimedia Commons (public domain)
 - [timeanddate.com](https://www.timeanddate.com/), which we used for the first couple of years
 - [Natural Earth](https://www.naturalearthdata.com/) for the map (public domain)

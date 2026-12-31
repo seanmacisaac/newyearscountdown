@@ -12,15 +12,70 @@ const E5 = 659.25;
 const G5 = 783.99;
 const C6 = 1046.5;
 
+const MUSIC_VOLUME = 0.8;
+const MUSIC_FADE_SECONDS = 0.6;
+
 /** Every effect is synthesised, so none of them can fail to load on the night. */
 export class Sounds {
   readonly context = new AudioContext();
   private readonly output: AudioNode;
+  private readonly musicVolume: GainNode;
+  private stopCurrentMusic = () => {};
+  private musicRequest = 0;
+  private musicMuted = false;
 
   constructor() {
     const compressor = this.context.createDynamicsCompressor();
     compressor.connect(this.context.destination);
     this.output = compressor;
+    this.musicVolume = this.context.createGain();
+    this.musicVolume.gain.value = MUSIC_VOLUME;
+    this.musicVolume.connect(compressor);
+  }
+
+  /** Plays a clip from public/anthems, joining it `offset` seconds in. Resolves to whether it plays. */
+  async playMusic(name: string, offset = 0): Promise<boolean> {
+    this.stopMusic();
+    const request = this.musicRequest;
+    const startedAt = performance.now();
+    try {
+      const response = await fetch(`/anthems/${name}.m4a`);
+      if (!response.ok) return false;
+      const buffer = await this.context.decodeAudioData(
+        await response.arrayBuffer(),
+      );
+      const position = offset + (performance.now() - startedAt) / 1_000;
+      if (request !== this.musicRequest || position >= buffer.duration)
+        return false;
+      const source = this.context.createBufferSource();
+      const fade = this.context.createGain();
+      source.buffer = buffer;
+      source.connect(fade).connect(this.musicVolume);
+      source.start(0, position);
+      this.stopCurrentMusic = () => {
+        const now = this.context.currentTime;
+        fade.gain.setValueAtTime(1, now);
+        fade.gain.linearRampToValueAtTime(0, now + MUSIC_FADE_SECONDS);
+        source.stop(now + MUSIC_FADE_SECONDS);
+      };
+      return true;
+    } catch (error) {
+      console.warn(`Could not play ${name}`, error);
+      return false;
+    }
+  }
+
+  stopMusic(): void {
+    this.musicRequest++;
+    this.stopCurrentMusic();
+    this.stopCurrentMusic = () => {};
+  }
+
+  /** Mutes the anthems only; the alarm and countdown always sound. Returns the new state. */
+  toggleMusic(): boolean {
+    this.musicMuted = !this.musicMuted;
+    this.musicVolume.gain.value = this.musicMuted ? 0 : MUSIC_VOLUME;
+    return this.musicMuted;
   }
 
   /** Browsers only allow audio to start from a click or key press. */
