@@ -163,11 +163,70 @@ select {
 .world {
   width: 100%;
   aspect-ratio: 360 / 145;
+  touch-action: manipulation;
+  transform-origin: bottom left;
+  transition: transform 250ms;
 }
 
 .tally {
   text-align: center;
   color: var(--gold);
+}
+
+.up-next {
+  display: flex;
+  gap: 0.8em;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--pink);
+}
+
+/* Waits out the gap between the clicks of a double click, so it never names a mystery country. */
+.up-next span {
+  animation: appear 200ms 500ms backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+[data-code] {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.laters [data-code]:hover,
+.showcase .celebrants [data-code]:hover {
+  color: var(--pink);
+}
+
+.world.enlarged {
+  z-index: 2;
+  border-radius: 0.4rem;
+  background: #16245c;
+  box-shadow: 0 0 2rem rgb(0 0 0 / 60%);
+  transform: scale(2.4);
+}
+
+.map-label {
+  position: fixed;
+  z-index: 3;
+  padding: 0.2em 0.6em;
+  border-radius: 0.4em;
+  color: var(--ink);
+  background: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  pointer-events: none;
+  transform: translate(-50%, -160%);
 }
 
 .stage-right {
@@ -343,6 +402,7 @@ select {
 }
 
 .locator {
+  touch-action: manipulation;
   width: 100%;
   height: 100%;
   border-radius: 1rem;

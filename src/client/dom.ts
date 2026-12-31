@@ -21,8 +21,8 @@ export const flag = (code: string, name: string): HTMLImageElement =>
     alt: `Flag of ${name}`,
   });
 
-export const celebrantRow = ({ code, name, place }: Celebrant): HTMLElement =>
-  h(
+export const celebrantRow = ({ code, name, place }: Celebrant): HTMLElement => {
+  const row = h(
     "li",
     {},
     flag(code, name),
@@ -33,6 +33,9 @@ export const celebrantRow = ({ code, name, place }: Celebrant): HTMLElement =>
       place ? h("small", {}, place) : undefined,
     ),
   );
+  row.dataset.code = code;
+  return row;
+};
 
 const MAX_ROWS_IN_ONE_COLUMN = 4;
 

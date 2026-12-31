@@ -29,8 +29,13 @@ const PIN_BELOW_PIXELS = 70;
 const MIN_PIN_RADIUS = 30;
 const WORLD_CENTRE = { lon: 11, lat: 14 };
 const WORLD_DEGREES_TALL = 145;
+/** The world map grows this much under the mouse; must match `.world.enlarged` in styles.css. */
+const WORLD_SHARPNESS = 2.4;
+const NEAR_MISS_PIXELS = 12;
 
 const prepared = new WeakMap<Shapes, Map<string, Ring[]>>();
+/** Where each canvas is looking, for working out what was clicked. */
+const cameras = new WeakMap<HTMLCanvasElement, Camera>();
 
 function boxOf(points: number[]): Box {
   const box = {
@@ -96,9 +101,9 @@ export function mainBox(shapes: Shapes, code: string): Box | undefined {
     }));
 }
 
-function fitCanvas(canvas: HTMLCanvasElement): void {
-  const width = Math.round(canvas.clientWidth * devicePixelRatio);
-  const height = Math.round(canvas.clientHeight * devicePixelRatio);
+function fitCanvas(canvas: HTMLCanvasElement, sharpness = 1): void {
+  const width = Math.round(canvas.clientWidth * devicePixelRatio * sharpness);
+  const height = Math.round(canvas.clientHeight * devicePixelRatio * sharpness);
   if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
 }
@@ -169,6 +174,7 @@ function draw(
 ): void {
   const context = canvas.getContext("2d");
   if (!context) return;
+  cameras.set(canvas, camera);
   const { width, height } = canvas;
   const { lon, lat, scale, squeeze } = camera;
   context.clearRect(0, 0, width, height);
@@ -204,8 +210,66 @@ export function drawWorld(
   shapes: Shapes,
   fill: (code: string) => string,
 ): void {
-  fitCanvas(canvas);
+  fitCanvas(canvas, WORLD_SHARPNESS);
   draw(canvas, shapes, worldCamera(canvas), fill);
+}
+
+function contains(rings: Ring[], lon: number, lat: number): boolean {
+  let inside = false;
+  for (const { points, box } of rings) {
+    if (lat < box.south || lat > box.north) continue;
+    if (lon < box.west || lon > box.east) continue;
+    const x = lon * UNITS_PER_DEGREE;
+    const y = lat * UNITS_PER_DEGREE;
+    for (let i = 0; i < points.length; i += 2) {
+      const j = i === 0 ? points.length - 2 : i - 2;
+      const [xi = 0, yi = 0] = [points[i], points[i + 1]];
+      const [xj = 0, yj = 0] = [points[j], points[j + 1]];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+        inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** The country at a point on the page, or the closest one if the point just misses. */
+export function countryAt(
+  canvas: HTMLCanvasElement,
+  shapes: Shapes,
+  { clientX, clientY }: { clientX: number; clientY: number },
+  isCountry: (code: string) => boolean,
+): string | undefined {
+  const camera = cameras.get(canvas);
+  const bounds = canvas.getBoundingClientRect();
+  if (!camera || bounds.width === 0) return undefined;
+  const zoom = canvas.width / bounds.width;
+  const x = (clientX - bounds.left) * zoom - canvas.width / 2;
+  const y = (clientY - bounds.top) * zoom - canvas.height / 2;
+  const degreesAcross = camera.squeeze * camera.scale;
+  const lat = camera.lat - y / camera.scale;
+  const lons = [-360, 0, 360].map(
+    (wrap) => camera.lon + x / degreesAcross + wrap,
+  );
+  let nearest: string | undefined;
+  let nearestPixels = NEAR_MISS_PIXELS * zoom;
+  for (const [code, rings] of ringsOf(shapes)) {
+    if (!isCountry(code)) continue;
+    if (lons.some((lon) => contains(rings, lon, lat))) return code;
+    for (const { box } of rings) {
+      for (const lon of lons) {
+        const pixels = Math.hypot(
+          Math.max(box.west - lon, 0, lon - box.east) * degreesAcross,
+          Math.max(box.south - lat, 0, lat - box.north) * camera.scale,
+        );
+        // Zero means inside the box but outside the outline: a bay, not a near miss.
+        if (pixels > 0 && pixels < nearestPixels) {
+          nearest = code;
+          nearestPixels = pixels;
+        }
+      }
+    }
+  }
+  return nearest;
 }
 
 /** Flies from the whole world down to one country. Returns a function that stops the flight. */

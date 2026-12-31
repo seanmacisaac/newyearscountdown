@@ -1,16 +1,20 @@
+import { COUNTRY_BY_CODE } from "../data/countries";
 import { FACTS, factsOnVisit } from "../data/facts";
 import { progressByCountry, tally } from "../progress";
-import { slotAt, type Featured, type Showing, type Slot } from "../rotation";
+import type { Request, Requests } from "../requests";
+import type { Featured, Showing, Slot } from "../rotation";
 import type { Celebrant, Crossing, Moment, Season } from "../schedule";
 import { formatCountdown, formatTime } from "./clock";
 import { celebrantRow, fitList, flag, h } from "./dom";
 import { drawWorld, flyTo, type Shapes } from "./map";
+import { listenForPicks } from "./picking";
 import type { Sounds } from "./sounds";
 import { quizView } from "./quiz-view";
 import type { View } from "./view";
 
 const LATER_MOMENTS_SHOWN = 3;
 const LONG_NAME = 18;
+const REQUESTS_SHOWN = 2;
 const CROWDED_CROSSINGS = 8;
 const COLOURS = {
   waiting: "#5560a8",
@@ -31,6 +35,20 @@ const ANTHEM_SHARED_WITH: Record<string, string> = {
 
 const nameWithPlace = ({ name, place }: Celebrant): string =>
   place ? `${name} (${place})` : name;
+
+function laterName(celebrant: Celebrant): HTMLElement {
+  const name = h("span", {}, nameWithPlace(celebrant));
+  name.dataset.code = celebrant.code;
+  return name;
+}
+
+/** Keeps a quiz country secret, so whoever asked for it can test everyone else. */
+const requestLabel = ({ code, quiz }: Request): HTMLElement => {
+  const name = COUNTRY_BY_CODE.get(code)?.name ?? code;
+  return quiz
+    ? h("span", {}, "❓ Quiz")
+    : h("span", {}, flag(code, name), ` ${name}`);
+};
 
 const detail = (label: string, value: string): HTMLElement =>
   h("div", {}, h("dt", {}, label), h("dd", {}, value));
@@ -62,6 +80,7 @@ function headingFor(
   if (at > now)
     return `New year at ${formatTime(at)}${place ? ` · ${place}` : ""}`;
   const next = crossings?.find((crossing) => crossing.at > now);
+  if (!crossings) return "Already in the new year!";
   if (!next) return "All the way across!";
   return `Still crossing! Next at ${formatTime(next.at)} · ${next.places.join(", ")}`;
 }
@@ -162,6 +181,7 @@ export function showcaseView(
   now: number,
   shapes: Shapes | undefined,
   sounds: Sounds,
+  requests: Requests,
 ): View {
   const { year, moments, crossings } = season;
   let progress = progressByCountry(season, now);
@@ -172,11 +192,7 @@ export function showcaseView(
   const list = h(
     "ul",
     { className: "celebrants" },
-    ...next.celebrants.map((celebrant) => {
-      const row = celebrantRow(celebrant);
-      row.dataset.code = celebrant.code;
-      return row;
-    }),
+    ...next.celebrants.map(celebrantRow),
   );
   const world = h("canvas", { className: "world" });
   const later = moments
@@ -188,44 +204,69 @@ export function showcaseView(
   let slot: Slot | undefined;
   let feature: View | undefined;
 
-  return {
-    element: h(
-      "section",
-      { className: "showcase" },
+  const tallyLine = h(
+    "p",
+    { className: "tally" },
+    `🎉 ${celebrated} of ${total} countries have reached ${year}`,
+  );
+  const upNext = h("p", { className: "up-next", hidden: true });
+  const showQueue = () => {
+    const { queue } = requests;
+    tallyLine.hidden = queue.length > 0;
+    upNext.hidden = queue.length === 0;
+    upNext.replaceChildren(
+      "Up next: ",
+      ...queue.slice(0, REQUESTS_SHOWN).map(requestLabel),
+      queue.length > REQUESTS_SHOWN ? `+${queue.length - REQUESTS_SHOWN}` : "",
+    );
+  };
+  showQueue();
+
+  const element = h(
+    "section",
+    { className: "showcase" },
+    h(
+      "aside",
+      {},
       h(
-        "aside",
-        {},
-        h(
-          "p",
-          { className: "eyebrow" },
-          `Next new year · ${formatTime(next.at)}`,
-        ),
-        time,
-        list,
-        h(
-          "div",
-          { className: "laters" },
-          ...later.map(({ at, celebrants }) =>
-            h(
-              "p",
-              {},
-              h("b", {}, formatTime(at)),
-              ` ${celebrants.map(nameWithPlace).join(", ")}`,
-            ),
+        "p",
+        { className: "eyebrow" },
+        `Next new year · ${formatTime(next.at)}`,
+      ),
+      time,
+      list,
+      h(
+        "div",
+        { className: "laters" },
+        ...later.map(({ at, celebrants }) =>
+          h(
+            "p",
+            {},
+            h("b", {}, formatTime(at)),
+            " ",
+            ...celebrants.flatMap((celebrant, i) => [
+              i > 0 && ", ",
+              laterName(celebrant),
+            ]),
           ),
         ),
-        world,
-        h(
-          "p",
-          { className: "tally" },
-          `🎉 ${celebrated} of ${total} countries have reached ${year}`,
-        ),
       ),
-      h("div", { className: "stage-right" }, panel, slotBar),
+      world,
+      tallyLine,
+      upNext,
     ),
+    h("div", { className: "stage-right" }, panel, slotBar),
+  );
+  listenForPicks(element, shapes, (code, quiz) => {
+    requests.add(code, quiz);
+    showQueue();
+  });
+
+  return {
+    element,
     update: (at) => {
       time.textContent = formatCountdown(next.at - at);
-      const current = slotAt(season, next, at);
+      const current = requests.slotAt(season, next, at);
       if (!current) return;
       slotBar.style.width = `${Math.min(100, ((at - current.startsAt) / (current.endsAt - current.startsAt)) * 100)}%`;
       if (current.startsAt === slot?.startsAt) {
@@ -233,6 +274,7 @@ export function showcaseView(
         return;
       }
       slot = current;
+      showQueue();
       progress = progressByCountry(season, at);
       if (shapes && world.isConnected) drawWorld(world, shapes, fill);
       feature?.dispose?.();

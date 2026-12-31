@@ -21,13 +21,23 @@ export interface Showing extends Featured {
   visit: number;
 }
 
+/** A slot given to a country someone asked for, in place of the one whose turn it was. */
+export interface Granted {
+  showing: Showing;
+  quiz: boolean;
+}
+
 export interface Slot {
   index: number;
+  /** When the whole slot began, which for the second question of a quiz is before `startsAt`. */
+  slotStartsAt: number;
   startsAt: number;
   endsAt: number;
   featured: Showing;
   /** Set when this is a quiz question: the countries it may be about, all shown since the last quiz. */
   quizOn?: Showing[];
+  /** Set for a quiz someone asked for: both questions are about the one country. */
+  requestedRound?: 1 | 2;
 }
 
 /**
@@ -62,11 +72,13 @@ export function featuredPool(
  * Which country is on screen at `now`. Slots are laid out backwards from the one-minute warning,
  * so the last one always gets its full time, and a reloaded page picks up where it left off.
  * A quiz slot comes back as two halves, one per question, each about different countries.
+ * `granted` holds the slots given to requested countries, by when they start.
  */
 export function slotAt(
   season: Season,
   next: Moment,
   now: number,
+  granted: ReadonlyMap<number, Granted> = new Map(),
 ): Slot | undefined {
   const { moments } = season;
   const pool = featuredPool(season, next);
@@ -86,20 +98,32 @@ export function slotAt(
       country && { ...country, visit: firstVisit + Math.floor(i / pool.length) }
     );
   };
-  const featured = featuredAt(position);
-  if (!featured) return undefined;
   const endsAt = closesAt - (slotsToGo - 1) * SLOT_MS;
-  const slot = { index, startsAt: endsAt - SLOT_MS, endsAt, featured };
-  if (index - quizzesSoFar * SLOTS_PER_QUIZ !== SLOTS_PER_QUIZ - 1) return slot;
-  const secondRoundAt = slot.startsAt + QUIZ_ROUND_MS;
+  const startsAt = endsAt - SLOT_MS;
+  const request = granted.get(startsAt);
+  const featured = request?.showing ?? featuredAt(position);
+  if (!featured) return undefined;
+  const slot = { index, slotStartsAt: startsAt, startsAt, endsAt, featured };
+  const secondRoundAt = startsAt + QUIZ_ROUND_MS;
   const isSecondRound = now >= secondRoundAt;
-  const recent = (isSecondRound ? [2, 1] : [4, 3]).map((back) =>
-    featuredAt(position - back),
-  );
-  return {
+  const round = {
     ...slot,
-    startsAt: isSecondRound ? secondRoundAt : slot.startsAt,
+    startsAt: isSecondRound ? secondRoundAt : startsAt,
     endsAt: isSecondRound ? endsAt : secondRoundAt,
-    quizOn: recent.filter((country) => country !== undefined),
   };
+  if (request?.quiz)
+    return {
+      ...round,
+      quizOn: [request.showing],
+      requestedRound: isSecondRound ? 2 : 1,
+    };
+  const isQuiz = index - quizzesSoFar * SLOTS_PER_QUIZ === SLOTS_PER_QUIZ - 1;
+  if (request || !isQuiz) return slot;
+  const recent = (isSecondRound ? [2, 1] : [4, 3]).map((back) => {
+    const instead = granted.get(startsAt - back * SLOT_MS);
+    if (!instead) return featuredAt(position - back);
+    return instead.quiz ? undefined : instead.showing;
+  });
+  const quizOn = recent.filter((country) => country !== undefined);
+  return quizOn.length > 0 ? { ...round, quizOn } : slot;
 }
