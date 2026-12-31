@@ -367,6 +367,7 @@ select {
 
 .clue {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   min-height: 0;
   font-size: 3rem;
@@ -377,6 +378,7 @@ select {
 
 .clue .flag {
   height: 17rem;
+  max-height: 100%;
   max-width: 90%;
 }
 
