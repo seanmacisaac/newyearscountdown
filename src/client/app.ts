@@ -1,19 +1,16 @@
 import { phaseAt, type Moment, type Phase, type Season } from "../schedule";
-import {
-  createClock,
-  formatCountdown,
-  formatTime,
-  parseTimestamp,
-} from "./clock";
+import { createClock, formatTime, parseTimestamp } from "./clock";
 import { celebrantRow, fitList, h } from "./dom";
 import { startFireworks } from "./fireworks";
+import type { Shapes } from "./map";
+import { showcaseView } from "./showcase";
 import { Sounds } from "./sounds";
+import type { View } from "./view";
 
 const TICK_MS = 100;
 /** A sound this late (after a sleep or a stalled tab) would only confuse people. */
 const MAX_SOUND_LATENESS_MS = 3_000;
 const REHEARSAL_LEAD_MS = 75_000;
-const LATER_MOMENTS_SHOWN = 4;
 
 const stage = document.querySelector<HTMLElement>("#stage");
 if (!stage) throw new Error("#stage is missing from index.html");
@@ -31,52 +28,6 @@ const phaseKey = (phase: Phase): string => {
 
 const celebrantList = (moment: Moment, className: string): HTMLElement =>
   h("ul", { className }, ...moment.celebrants.map(celebrantRow));
-
-interface View {
-  element: HTMLElement;
-  update?: (now: number) => void;
-  /** Runs once on screen and again whenever the window changes size. */
-  layout?: () => void;
-  mounted?: () => void;
-  dispose?: () => void;
-}
-
-function showcaseView({ moments }: Season, next: Moment): View {
-  const time = h("div", { className: "countdown" });
-  const list = celebrantList(next, "celebrants");
-  const later = moments
-    .filter(({ at }) => at > next.at)
-    .slice(0, LATER_MOMENTS_SHOWN);
-  return {
-    element: h(
-      "section",
-      { className: "showcase" },
-      h(
-        "aside",
-        {},
-        h(
-          "p",
-          { className: "eyebrow" },
-          `Next new year · ${formatTime(next.at)}`,
-        ),
-        time,
-        ...later.map(({ at, celebrants }) =>
-          h(
-            "p",
-            { className: "later" },
-            h("b", {}, formatTime(at)),
-            ` ${celebrants.map(({ name }) => name).join(", ")}`,
-          ),
-        ),
-      ),
-      list,
-    ),
-    update: (now) => {
-      time.textContent = formatCountdown(next.at - now);
-    },
-    layout: () => fitList(list),
-  };
-}
 
 function countdownView(kind: "warning" | "final", next: Moment): View {
   const time = h("div", { className: "digits" });
@@ -146,10 +97,15 @@ function doneView({ year }: Season): View {
   };
 }
 
-function viewFor(season: Season, phase: Phase): View {
+function viewFor(
+  season: Season,
+  phase: Phase,
+  now: number,
+  shapes?: Shapes,
+): View {
   switch (phase.kind) {
     case "showcase":
-      return showcaseView(season, phase.next);
+      return showcaseView(season, phase.next, now, shapes);
     case "warning":
     case "final":
       return countdownView(phase.kind, phase.next);
@@ -169,7 +125,7 @@ function playCues(phase: Phase, previous: number, now: number): void {
   }
 }
 
-function run(season: Season): void {
+function run(season: Season, shapes?: Shapes): void {
   let view: View | undefined;
   let shownKey = "";
   let previous = clock.now();
@@ -183,9 +139,9 @@ function run(season: Season): void {
       const isOnTime = !isFirst && now - previous <= MAX_SOUND_LATENESS_MS;
       shownKey = key;
       view?.dispose?.();
-      view = viewFor(season, phase);
-      view.update?.(now);
+      view = viewFor(season, phase, now, shapes);
       stage?.replaceChildren(view.element);
+      view.update?.(now);
       view.layout?.();
       view.mounted?.();
       if (isOnTime && phase.kind === "warning") sounds.alarm();
@@ -216,6 +172,18 @@ async function loadSeason(): Promise<Season> {
   return response.json() as Promise<Season>;
 }
 
+/** The party can go on without the map, so a failure here is only logged. */
+async function loadShapes(): Promise<Shapes | undefined> {
+  try {
+    const response = await fetch("/map.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()) as Shapes;
+  } catch (error) {
+    console.warn("Could not load the map", error);
+    return undefined;
+  }
+}
+
 function toggleFullscreen(): void {
   const change = document.fullscreenElement
     ? document.exitFullscreen()
@@ -225,7 +193,7 @@ function toggleFullscreen(): void {
   );
 }
 
-function startScreen(season: Season): HTMLElement {
+function startScreen(season: Season, shapes?: Shapes): HTMLElement {
   const start = h("button", { className: "start" }, "Start the party 🎉");
   start.addEventListener("click", () => {
     void sounds.unlock();
@@ -233,7 +201,7 @@ function startScreen(season: Season): HTMLElement {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") void keepScreenAwake();
     });
-    run(season);
+    run(season, shapes);
   });
 
   const test = h("button", {}, "Test the alarm 📣");
@@ -289,7 +257,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 try {
-  stage.replaceChildren(startScreen(await loadSeason()));
+  const [season, shapes] = await Promise.all([loadSeason(), loadShapes()]);
+  stage.replaceChildren(startScreen(season, shapes));
 } catch (error) {
   stage.replaceChildren(
     h(

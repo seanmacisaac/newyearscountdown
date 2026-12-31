@@ -1,0 +1,57 @@
+import {
+  CELEBRATE_MS,
+  WARNING_MS,
+  type Celebrant,
+  type Moment,
+} from "./schedule";
+
+export const SLOT_MS = 30_000;
+const MIN_POOL = 24;
+const HOUR = 3_600_000;
+
+export interface Featured extends Celebrant {
+  at: number;
+}
+
+export interface Slot {
+  index: number;
+  startsAt: number;
+  endsAt: number;
+  featured: Featured;
+}
+
+/** The countries up next, topped up from later new years so a lone Nepal doesn't loop for 15 minutes. */
+export function featuredPool(moments: Moment[], next: Moment): Featured[] {
+  const pool = new Map<string, Featured>();
+  for (const { at, celebrants } of moments) {
+    if (at < next.at) continue;
+    if (at > next.at && pool.size >= MIN_POOL) break;
+    for (const celebrant of celebrants) {
+      if (!pool.has(celebrant.code))
+        pool.set(celebrant.code, { ...celebrant, at });
+    }
+  }
+  return [...pool.values()];
+}
+
+/**
+ * Which country is on screen at `now`. Slots are laid out backwards from the one-minute warning,
+ * so the last one always gets its full time, and a reloaded page picks up where it left off.
+ */
+export function slotAt(
+  moments: Moment[],
+  next: Moment,
+  now: number,
+): Slot | undefined {
+  const pool = featuredPool(moments, next);
+  const previous = moments.findLast(({ at }) => at < next.at);
+  const opensAt = previous ? previous.at + CELEBRATE_MS : next.at - HOUR;
+  const closesAt = next.at - WARNING_MS;
+  const slotCount = Math.ceil((closesAt - opensAt) / SLOT_MS);
+  const slotsToGo = Math.ceil((closesAt - now) / SLOT_MS);
+  const index = slotCount - slotsToGo;
+  const featured = pool.at(index % pool.length);
+  if (!featured) return undefined;
+  const endsAt = closesAt - (slotsToGo - 1) * SLOT_MS;
+  return { index, startsAt: endsAt - SLOT_MS, endsAt, featured };
+}

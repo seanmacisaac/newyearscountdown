@@ -1,0 +1,236 @@
+/** Rings of alternating longitude and latitude, in hundredths of a degree. */
+export type Shapes = Record<string, number[][]>;
+
+interface Camera {
+  lon: number;
+  lat: number;
+  /** Pixels per degree of latitude. */
+  scale: number;
+  /** How much longitude is squeezed, to keep shapes true at this latitude. */
+  squeeze: number;
+}
+
+interface Box {
+  west: number;
+  east: number;
+  south: number;
+  north: number;
+}
+
+interface Ring {
+  points: number[];
+  box: Box;
+}
+
+const UNITS_PER_DEGREE = 100;
+const FLIGHT_MS = 4_500;
+const MIN_VISIBLE_DEGREES = 7;
+const PIN_BELOW_PIXELS = 70;
+const MIN_PIN_RADIUS = 30;
+const WORLD_CENTRE = { lon: 11, lat: 14 };
+const WORLD_DEGREES_TALL = 145;
+
+const prepared = new WeakMap<Shapes, Map<string, Ring[]>>();
+
+function boxOf(points: number[]): Box {
+  const box = {
+    west: Infinity,
+    east: -Infinity,
+    south: Infinity,
+    north: -Infinity,
+  };
+  for (let i = 0; i < points.length; i += 2) {
+    const lon = (points[i] ?? 0) / UNITS_PER_DEGREE;
+    const lat = (points[i + 1] ?? 0) / UNITS_PER_DEGREE;
+    box.west = Math.min(box.west, lon);
+    box.east = Math.max(box.east, lon);
+    box.south = Math.min(box.south, lat);
+    box.north = Math.max(box.north, lat);
+  }
+  return box;
+}
+
+function ringsOf(shapes: Shapes): Map<string, Ring[]> {
+  const cached = prepared.get(shapes);
+  if (cached) return cached;
+  const rings = new Map(
+    Object.entries(shapes).map(([code, list]) => [
+      code,
+      list.map((points) => ({ points, box: boxOf(points) })),
+    ]),
+  );
+  prepared.set(shapes, rings);
+  return rings;
+}
+
+const area = ({ west, east, south, north }: Box) =>
+  (east - west) * (north - south);
+const middle = ({ west, east, south, north }: Box) => ({
+  lon: (west + east) / 2,
+  lat: (south + north) / 2,
+});
+
+/** The mainland and whatever is near it, so France doesn't zoom out to include French Guiana. */
+export function mainBox(shapes: Shapes, code: string): Box | undefined {
+  const boxes = (ringsOf(shapes).get(code) ?? []).map(({ box }) => box);
+  const largest = boxes.toSorted((a, b) => area(b) - area(a))[0];
+  if (!largest) return undefined;
+  const centre = middle(largest);
+  const reach = Math.max(
+    3,
+    largest.east - largest.west,
+    largest.north - largest.south,
+  );
+  return boxes
+    .filter((box) => {
+      const { lon, lat } = middle(box);
+      return (
+        Math.abs(lon - centre.lon) < reach && Math.abs(lat - centre.lat) < reach
+      );
+    })
+    .reduce((all, box) => ({
+      west: Math.min(all.west, box.west),
+      east: Math.max(all.east, box.east),
+      south: Math.min(all.south, box.south),
+      north: Math.max(all.north, box.north),
+    }));
+}
+
+function fitCanvas(canvas: HTMLCanvasElement): void {
+  const width = Math.round(canvas.clientWidth * devicePixelRatio);
+  const height = Math.round(canvas.clientHeight * devicePixelRatio);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+}
+
+const worldCamera = ({ width, height }: HTMLCanvasElement): Camera => ({
+  ...WORLD_CENTRE,
+  scale: Math.min(width / 360, height / WORLD_DEGREES_TALL),
+  squeeze: 1,
+});
+
+function cameraFor(canvas: HTMLCanvasElement, box: Box): Camera {
+  const { lon, lat } = middle(box);
+  const squeeze = Math.max(0.25, Math.cos((lat * Math.PI) / 180));
+  const scale = Math.min(
+    (canvas.width * 0.6) / Math.max(0.01, (box.east - box.west) * squeeze),
+    (canvas.height * 0.6) / Math.max(0.01, box.north - box.south),
+    canvas.height / MIN_VISIBLE_DEGREES,
+  );
+  return { lon, lat, scale, squeeze };
+}
+
+function between(from: Camera, to: Camera, t: number): Camera {
+  const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  // Panning ahead of the zoom keeps the destination in view the whole way down.
+  const pan = 1 - (1 - eased) ** 2;
+  const mix = (a: number, b: number, amount: number) => a + (b - a) * amount;
+  return {
+    lon: mix(from.lon, to.lon, pan),
+    lat: mix(from.lat, to.lat, pan),
+    scale: from.scale * (to.scale / from.scale) ** eased,
+    squeeze: mix(from.squeeze, to.squeeze, eased),
+  };
+}
+
+function draw(
+  canvas: HTMLCanvasElement,
+  shapes: Shapes,
+  camera: Camera,
+  fill: (code: string) => string,
+): void {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const { width, height } = canvas;
+  const { lon, lat, scale, squeeze } = camera;
+  context.clearRect(0, 0, width, height);
+  context.strokeStyle = "rgb(11 16 48 / 70%)";
+  context.lineWidth = Math.max(0.5, Math.min(2, scale / 12)) * devicePixelRatio;
+  context.lineJoin = "round";
+  const x = (value: number) => width / 2 + (value - lon) * squeeze * scale;
+  const y = (value: number) => height / 2 - (value - lat) * scale;
+
+  for (const [code, rings] of ringsOf(shapes)) {
+    context.beginPath();
+    for (const { points, box } of rings) {
+      if (y(box.south) < 0 || y(box.north) > height) continue;
+      for (const wrap of [-360, 0, 360]) {
+        if (x(box.east + wrap) < 0 || x(box.west + wrap) > width) continue;
+        for (let i = 0; i < points.length; i += 2) {
+          const px = x((points[i] ?? 0) / UNITS_PER_DEGREE + wrap);
+          const py = y((points[i + 1] ?? 0) / UNITS_PER_DEGREE);
+          if (i === 0) context.moveTo(px, py);
+          else context.lineTo(px, py);
+        }
+        context.closePath();
+      }
+    }
+    context.fillStyle = fill(code);
+    context.fill("evenodd");
+    context.stroke();
+  }
+}
+
+export function drawWorld(
+  canvas: HTMLCanvasElement,
+  shapes: Shapes,
+  fill: (code: string) => string,
+): void {
+  fitCanvas(canvas);
+  draw(canvas, shapes, worldCamera(canvas), fill);
+}
+
+/** Flies from the whole world down to one country. Returns a function that stops the flight. */
+export function flyTo(
+  canvas: HTMLCanvasElement,
+  shapes: Shapes,
+  code: string,
+  fill: (code: string) => string,
+  colour: string,
+  elapsed = 0,
+): () => void {
+  const box = mainBox(shapes, code);
+  const startedAt = performance.now() - elapsed;
+  let request = 0;
+
+  const frame = () => {
+    fitCanvas(canvas);
+    const world = worldCamera(canvas);
+    const progress = Math.min(1, (performance.now() - startedAt) / FLIGHT_MS);
+    const camera = box
+      ? between(world, cameraFor(canvas, box), progress)
+      : world;
+    draw(canvas, shapes, camera, fill);
+    if (box) ring(canvas, camera, box, colour);
+    if (progress < 1) request = requestAnimationFrame(frame);
+  };
+  frame();
+  return () => cancelAnimationFrame(request);
+}
+
+/** Circles places too small to spot by their colour alone. */
+function ring(
+  canvas: HTMLCanvasElement,
+  camera: Camera,
+  box: Box,
+  colour: string,
+): void {
+  const context = canvas.getContext("2d");
+  const pixels = Math.max(
+    (box.east - box.west) * camera.squeeze * camera.scale,
+    (box.north - box.south) * camera.scale,
+  );
+  if (!context || pixels > PIN_BELOW_PIXELS * devicePixelRatio) return;
+  const { lon, lat } = middle(box);
+  context.beginPath();
+  context.arc(
+    canvas.width / 2 + (lon - camera.lon) * camera.squeeze * camera.scale,
+    canvas.height / 2 - (lat - camera.lat) * camera.scale,
+    Math.max(MIN_PIN_RADIUS * devicePixelRatio, pixels * 0.8),
+    0,
+    Math.PI * 2,
+  );
+  context.strokeStyle = colour;
+  context.lineWidth = 5 * devicePixelRatio;
+  context.stroke();
+}
