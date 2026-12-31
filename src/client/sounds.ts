@@ -78,7 +78,7 @@ export class Sounds {
     const request = this.musicRequest;
     const startedAt = performance.now();
     try {
-      const response = await fetch(`/anthems/${name}.m4a`);
+      const response = await fetch(`anthems/${name}.m4a`);
       if (!response.ok) return false;
       const buffer = await this.context.decodeAudioData(
         await response.arrayBuffer(),

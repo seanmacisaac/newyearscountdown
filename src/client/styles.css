@@ -16,7 +16,7 @@
 }
 
 body {
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background:
     radial-gradient(circle at 75% 10%, #3a2a7d, transparent 55%),
@@ -513,4 +513,127 @@ select {
 
 .hint {
   opacity: 0.6;
+}
+
+.hint a {
+  color: inherit;
+}
+
+@media (hover: none) {
+  .keys {
+    display: none !important;
+  }
+}
+
+@media (orientation: portrait) {
+  :root {
+    font-size: clamp(8px, min(2.6vw, 1.25vh), 40px);
+  }
+
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 14rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.2rem;
+  }
+
+  .showcase aside {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0.4rem 1rem;
+  }
+
+  .showcase aside .celebrants {
+    grid-area: 1 / 2 / -1 / 2;
+    align-content: center;
+  }
+
+  /* Too many names to read at this size, so only the flags; overrides the size fitList sets. */
+  .showcase aside .celebrants:has(li:nth-child(17)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.4rem;
+    font-size: 1.3rem !important;
+  }
+
+  .showcase aside .celebrants:has(li:nth-child(17)) li {
+    display: block;
+  }
+
+  .showcase aside .celebrants:has(li:nth-child(17)) .name {
+    display: none;
+  }
+
+  .laters,
+  .world {
+    display: none;
+  }
+
+  .tally {
+    text-align: left;
+  }
+
+  .feature {
+    gap: 1.2rem;
+    padding: 1.4rem;
+  }
+
+  .feature header {
+    gap: 1.4rem;
+  }
+
+  .feature header .flag {
+    height: 8rem;
+    max-width: 13rem;
+  }
+
+  .feature h2 {
+    font-size: 2.8rem;
+  }
+
+  .feature h2.long {
+    font-size: 2.5rem;
+  }
+
+  .greeting {
+    font-size: 1.6rem;
+  }
+
+  .feature dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem 1.4rem;
+  }
+
+  .crossings {
+    flex-wrap: wrap;
+  }
+
+  .crossings li {
+    flex: 1 1 18%;
+  }
+
+  .explore {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+
+  .facts {
+    gap: 0.8rem;
+  }
+
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .big {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .message p {
+    flex-direction: column;
+    align-items: center;
+  }
 }

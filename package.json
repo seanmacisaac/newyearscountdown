@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "bun src/server.ts",
+    "build": "bun tools/build-site.ts",
     "dev": "bun --hot src/server.ts",
     "verify": "bun check && bun lint && bun fmt --check && bun test"
   },
