@@ -35,6 +35,8 @@ const celebrantList = (moment: Moment, className: string): HTMLElement =>
 interface View {
   element: HTMLElement;
   update?: (now: number) => void;
+  /** Runs once on screen and again whenever the window changes size. */
+  layout?: () => void;
   mounted?: () => void;
   dispose?: () => void;
 }
@@ -72,7 +74,7 @@ function showcaseView({ moments }: Season, next: Moment): View {
     update: (now) => {
       time.textContent = formatCountdown(next.at - now);
     },
-    mounted: () => fitList(list),
+    layout: () => fitList(list),
   };
 }
 
@@ -97,7 +99,7 @@ function countdownView(kind: "warning" | "final", next: Moment): View {
         easing: "ease-out",
       });
     },
-    mounted: () => fitList(list),
+    layout: () => fitList(list),
   };
 }
 
@@ -118,8 +120,8 @@ function celebrationView({ year }: Season, current: Moment): View {
       ),
       list,
     ),
+    layout: () => fitList(list),
     mounted: () => {
-      fitList(list);
       stopFireworks = startFireworks(canvas);
     },
     dispose: () => stopFireworks(),
@@ -184,6 +186,7 @@ function run(season: Season): void {
       view = viewFor(season, phase);
       view.update?.(now);
       stage?.replaceChildren(view.element);
+      view.layout?.();
       view.mounted?.();
       if (isOnTime && phase.kind === "warning") sounds.alarm();
       if (isOnTime && phase.kind === "celebrate") sounds.fanfare();
@@ -195,7 +198,7 @@ function run(season: Season): void {
 
   tick();
   setInterval(tick, TICK_MS);
-  addEventListener("resize", () => view?.mounted?.());
+  addEventListener("resize", () => view?.layout?.());
 }
 
 async function keepScreenAwake(): Promise<void> {
