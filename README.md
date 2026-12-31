@@ -25,6 +25,14 @@ Pick a new year from the menu on the start screen, or pretend it is any time you
 
 <http://localhost:2027/?now=1798740825>
 
+## Putting it on a website
+
+```sh
+bun run build
+```
+
+This writes `dist/`, which any static host can serve from any folder. It holds the schedule for one new year, worked out at build time, so build it again each December.
+
 ## Working on it
 
 ```sh

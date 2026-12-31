@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import index from "./client/index.html";
+import { creditsPage } from "./credits";
 import { seasonAt } from "./schedule";
 
 const PUBLIC_DIR = join(import.meta.dir, "..", "public");
@@ -18,12 +19,16 @@ const server = Bun.serve({
   hostname: "localhost",
   routes: {
     "/": index,
+    "/credits.html": () =>
+      new Response(creditsPage(), {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      }),
     "/map.json": Bun.file(join(PUBLIC_DIR, "map.json")),
     "/anthems/:name": ({ params }) => serveFrom("anthems", params.name),
     "/flags/:name": ({ params }) => serveFrom("flags", params.name),
     // Midnights are worked out here because Bun's time zone data is pinned by .tool-versions,
     // while a browser's can be months behind the latest government decisions.
-    "/api/season": (request) => {
+    "/season.json": (request) => {
       const at = Number(new URL(request.url).searchParams.get("at"));
       if (!Number.isFinite(at) || at <= 0 || at > 8.64e15) {
         return Response.json(

@@ -176,7 +176,7 @@ async function keepScreenAwake(): Promise<void> {
 }
 
 async function loadSeason(): Promise<Season> {
-  const response = await fetch(`/api/season?at=${Math.floor(clock.now())}`);
+  const response = await fetch(`season.json?at=${Math.floor(clock.now())}`);
   if (!response.ok)
     throw new Error(`The schedule request failed (${response.status})`);
   return response.json() as Promise<Season>;
@@ -185,7 +185,7 @@ async function loadSeason(): Promise<Season> {
 /** The party can go on without the map, so a failure here is only logged. */
 async function loadShapes(): Promise<Shapes | undefined> {
   try {
-    const response = await fetch("/map.json");
+    const response = await fetch("map.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return (await response.json()) as Shapes;
   } catch (error) {
@@ -260,8 +260,13 @@ function startScreen(season: Season, shapes?: Shapes): HTMLElement {
     h("p", {}, test, rehearsal),
     h(
       "p",
-      { className: "hint" },
+      { className: "hint keys" },
       "Press F for full screen, or M to mute the anthems.",
+    ),
+    h(
+      "p",
+      { className: "hint" },
+      h("a", { href: "credits.html" }, "Music and picture credits"),
     ),
   );
 }
@@ -285,7 +290,7 @@ try {
       h(
         "p",
         {},
-        `${error instanceof Error ? error.message : error}. Is the server running?`,
+        `${error instanceof Error ? error.message : error}. Try refreshing the page.`,
       ),
     ),
   );

@@ -17,7 +17,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 export const flag = (code: string, name: string): HTMLImageElement =>
   h("img", {
     className: "flag",
-    src: `/flags/${code}.png`,
+    src: `flags/${code}.png`,
     alt: `Flag of ${name}`,
   });
 
