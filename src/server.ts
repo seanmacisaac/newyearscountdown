@@ -19,6 +19,7 @@ const server = Bun.serve({
   routes: {
     "/": index,
     "/map.json": Bun.file(join(PUBLIC_DIR, "map.json")),
+    "/anthems/:name": ({ params }) => serveFrom("anthems", params.name),
     "/flags/:name": ({ params }) => serveFrom("flags", params.name),
     // Midnights are worked out here because Bun's time zone data is pinned by .tool-versions,
     // while a browser's can be months behind the latest government decisions.
