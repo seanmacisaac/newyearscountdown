@@ -1,6 +1,6 @@
 import { COUNTRIES, COUNTRY_BY_CODE } from "./data/countries";
-import { FACTS } from "./data/facts";
-import type { Featured } from "./rotation";
+import { FACTS, factsOnVisit } from "./data/facts";
+import type { Showing } from "./rotation";
 
 export type Question =
   | { kind: "flag"; prompt: string }
@@ -34,8 +34,11 @@ function shuffle<T>(items: T[], random: () => number): T[] {
     .map(({ item }) => item);
 }
 
-/** The questions that can fairly be asked about a country without naming it. */
-export function questionsFor(code: string, hasClearShape: boolean): Question[] {
+/** The questions that can fairly be asked about a country, without naming it, after a visit. */
+export function questionsFor(
+  { code, visit }: Pick<Showing, "code" | "visit">,
+  hasClearShape: boolean,
+): Question[] {
   const country = COUNTRY_BY_CODE.get(code);
   const facts = FACTS.get(code);
   if (!country || !facts) return [];
@@ -56,22 +59,23 @@ export function questionsFor(code: string, hasClearShape: boolean): Question[] {
       clue: capital,
     });
   }
-  for (const clue of facts.quizFacts) {
-    if (!givesItAway(clue))
+  for (const clue of factsOnVisit(facts, visit)) {
+    if (facts.quizFacts.includes(clue) && !givesItAway(clue))
       questions.push({ kind: "fact", prompt: "Which country is this?", clue });
   }
   return questions;
 }
 
 export function makeQuiz(
-  recent: Featured[],
+  recent: Showing[],
   seed: number,
   hasClearShape: (code: string) => boolean,
 ): Quiz | undefined {
   const random = randomFrom(seed);
-  const answer = shuffle(recent, random)[0]?.code;
-  if (!answer) return undefined;
-  const questions = questionsFor(answer, hasClearShape(answer));
+  const subject = shuffle(recent, random)[0];
+  if (!subject) return undefined;
+  const answer = subject.code;
+  const questions = questionsFor(subject, hasClearShape(answer));
   const kind = shuffle(
     [...new Set(questions.map((question) => question.kind))],
     random,

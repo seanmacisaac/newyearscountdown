@@ -1,6 +1,6 @@
-import { FACTS } from "../data/facts";
+import { FACTS, factsOnVisit } from "../data/facts";
 import { progressByCountry, tally } from "../progress";
-import { slotAt, type Featured, type Slot } from "../rotation";
+import { slotAt, type Featured, type Showing, type Slot } from "../rotation";
 import type { Celebrant, Crossing, Moment, Season } from "../schedule";
 import { formatCountdown, formatTime } from "./clock";
 import { celebrantRow, fitList, flag, h } from "./dom";
@@ -67,7 +67,7 @@ function headingFor(
 }
 
 function featureView(
-  featured: Featured,
+  featured: Showing,
   crossings: Crossing[] | undefined,
   now: number,
   shapes: Shapes | undefined,
@@ -130,7 +130,9 @@ function featureView(
         h(
           "ul",
           { className: "facts" },
-          ...(facts?.facts ?? []).map((fact) => h("li", {}, fact)),
+          ...(facts ? factsOnVisit(facts, featured.visit) : []).map((fact) =>
+            h("li", {}, fact),
+          ),
         ),
         h("div", { className: "map-frame" }, canvas, nowPlaying),
       ),

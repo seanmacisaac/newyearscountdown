@@ -1,6 +1,6 @@
 import { COUNTRY_BY_CODE } from "../data/countries";
 import { makeQuiz, type Question } from "../quiz";
-import type { Featured, Slot } from "../rotation";
+import type { Showing, Slot } from "../rotation";
 import { flag, h } from "./dom";
 import { drawOutline, hasClearShape, type Shapes } from "./map";
 import type { Sounds } from "./sounds";
@@ -31,7 +31,7 @@ function clueElement(
 
 export function quizView(
   slot: Slot,
-  recent: Featured[],
+  recent: Showing[],
   shapes: Shapes | undefined,
   sounds: Sounds,
 ): View | undefined {
